@@ -175,9 +175,12 @@ with: `/plugin install document-skills@anthropic-agent-skills`.
 
 ## Safety and data boundary
 
-This engine has no authentication, tenant isolation, persistent memory,
+This engine has no tenant isolation, usage limits, persistent memory,
 progress records, tool execution, or safety certification. It binds to
-localhost in the documented commands. Camera frames are held only as
+localhost in the documented commands. On localhost the coach needs no sign-in.
+When `CORS_ORIGINS` lists a public site, the backend refuses to start without
+`AUTH_ISSUER`, and the coaching socket then requires
+`{"type": "auth", "token": "..."}` as its first message. Camera frames are held only as
 per-session metadata and are never written to disk. Do not expose it publicly
 or use it for allergen decisions or production culinary-safety guidance.
 

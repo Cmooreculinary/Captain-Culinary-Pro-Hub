@@ -11,11 +11,14 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect, status
 from fastapi.middleware.cors import CORSMiddleware
 
 from .agent import AgentRuntimeError, create_agent_runtime
+from .auth import AuthError, TokenVerifier, create_token_verifier
 from .command import CommandManifest, build_command_manifest
 from .config import Settings
 from .contracts import AgentRuntimeAdapter
 from .session import CameraFrameMetadata, CoachSession
 
+
+AUTH_TIMEOUT_SECONDS = 10
 
 DATA_URL_PATTERN = re.compile(r"^data:(image/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$")
 
@@ -48,12 +51,30 @@ def _decode_camera_frame(data_url: str, max_bytes: int) -> tuple[str, bytes]:
     return mime_type, payload
 
 
+async def _authenticate(websocket: WebSocket, verifier: TokenVerifier) -> None:
+    """Require a valid sign-in token as the first message, or raise AuthError.
+
+    The token travels in a message because URLs, unlike messages, end up in access logs.
+    """
+    try:
+        event = await asyncio.wait_for(websocket.receive_json(), AUTH_TIMEOUT_SECONDS)
+    except TimeoutError as exc:
+        raise AuthError("No sign-in token arrived in time") from exc
+    except (ValueError, KeyError) as exc:
+        raise AuthError("The first message must be a sign-in token") from exc
+    if not isinstance(event, dict) or event.get("type") != "auth" or not isinstance(event.get("token"), str):
+        raise AuthError("The first message must be a sign-in token")
+    await verifier.verify(event["token"])
+
+
 def create_app(
     settings: Settings | None = None,
     agent_runtime: AgentRuntimeAdapter | None = None,
+    token_verifier: TokenVerifier | None = None,
 ) -> FastAPI:
     resolved_settings = settings or Settings.from_env()
     runtime = agent_runtime or create_agent_runtime(resolved_settings)
+    verifier = token_verifier or create_token_verifier(resolved_settings)
 
     @asynccontextmanager
     async def lifespan(application: FastAPI):
@@ -104,6 +125,17 @@ def create_app(
             return
 
         await websocket.accept()
+        if verifier is not None:
+            try:
+                await _authenticate(websocket, verifier)
+            except AuthError:
+                await websocket.send_json(
+                    {"type": "error", "code": "auth-required", "message": "Sign in to cook with Cap"}
+                )
+                await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Sign-in required")
+                return
+            except WebSocketDisconnect:
+                return
         session = CoachSession(session_id=session_id)
         send_lock = asyncio.Lock()
 
