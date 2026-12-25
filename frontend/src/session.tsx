@@ -5,6 +5,8 @@ const STORAGE_KEY = "captain-culinary-pro-session";
 export type Session = {
   name: string;
   lessonReviewed: boolean;
+  /** Ids of classes whose quiz was passed in this browser. */
+  classesPassed: string[];
   enrolled: boolean;
   paid: boolean;
   methodLabel: string;
@@ -15,6 +17,7 @@ export type Session = {
 const emptySession: Session = {
   name: "",
   lessonReviewed: false,
+  classesPassed: [],
   enrolled: false,
   paid: false,
   methodLabel: "",
@@ -26,6 +29,7 @@ type SessionContextValue = {
   session: Session;
   signIn: (name: string) => void;
   reviewLesson: () => void;
+  passClass: (id: string) => void;
   signOut: () => void;
 };
 
@@ -40,6 +44,7 @@ function readSession(): Session {
       ...emptySession,
       name: typeof parsed.name === "string" ? parsed.name : "",
       lessonReviewed: Boolean(parsed.lessonReviewed),
+      classesPassed: Array.isArray(parsed.classesPassed) ? parsed.classesPassed.filter((id) => typeof id === "string") : [],
       enrolled: Boolean(parsed.enrolled),
       paid: Boolean(parsed.paid),
       methodLabel: typeof parsed.methodLabel === "string" ? parsed.methodLabel : "",
@@ -68,6 +73,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       },
       reviewLesson: () => {
         const next = { ...session, lessonReviewed: true };
+        setSession(next);
+        writeSession(next);
+      },
+      passClass: (id) => {
+        const next = { ...session, classesPassed: [...new Set([...session.classesPassed, id])] };
         setSession(next);
         writeSession(next);
       },

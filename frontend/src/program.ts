@@ -1,3 +1,4 @@
+import type { Question, Step } from "./content/types";
 import { media } from "./media";
 
 export const PRICE = "$199";
@@ -15,7 +16,7 @@ export const recipes = [
   {
     id: "ramen",
     title: "Spicy Miso Ramen",
-    time: "45 min",
+    time: "55 min",
     level: "Expert",
     image: media.ramen,
     picked: true,
@@ -39,7 +40,7 @@ export const recipes = [
   {
     id: "risotto",
     title: "Golden Risotto",
-    time: "30 min",
+    time: "40 min",
     level: "Intermediate",
     image: media.risotto,
     picked: false,
@@ -63,7 +64,7 @@ export const recipes = [
   {
     id: "curry",
     title: "Spicy Chicken Curry",
-    time: "50 min",
+    time: "75 min",
     level: "Hard",
     image: media.curry,
     picked: false,
@@ -71,15 +72,6 @@ export const recipes = [
 ] as const;
 
 export type RecipeId = (typeof recipes)[number]["id"];
-
-export type Step = {
-  title: string;
-  action: string;
-  detail: string;
-  insight: string;
-  /** Length of the kitchen timer, for steps that wait on one. */
-  seconds?: number;
-};
 
 export const steakSteps: Step[] = [
   {
@@ -200,30 +192,35 @@ export const curriculum = [
   },
 ];
 
-export const quiz = [
+export const quiz: Question[] = [
   {
     prompt: "Before the first cut, what do you confirm?",
     options: ["The board is wet", "The station is clear and the towel is dry", "The oven is on broil"],
     answer: 1,
+    why: "A clear station and a dry towel come before any cutting.",
   },
   {
     prompt: "The claw grip keeps fingers safe by…",
     options: ["Curling fingertips under", "Pointing fingers at the blade", "Holding the food in the air"],
     answer: 0,
+    why: "Curled fingertips stay out of the path of the edge.",
   },
   {
     prompt: "A julienne stick in this lesson is about…",
     options: ["3 mm × 3 mm × 5 cm", "1 inch cubes", "Paper-thin sheets"],
     answer: 0,
+    why: "Julienne is a thin, even matchstick.",
   },
   {
     prompt: "If the board slides, you…",
     options: ["Cut faster", "Stop and reset the damp towel", "Lift the board while cutting"],
     answer: 1,
+    why: "A damp towel under the board stops the slide.",
   },
   {
     prompt: "Cap can judge doneness from the camera.",
     options: ["Yes, the frame is enough", "No. Tell Cap what you see and the temperature"],
     answer: 1,
+    why: "Cap cannot see your food. Your thermometer and your eyes decide.",
   },
 ];
