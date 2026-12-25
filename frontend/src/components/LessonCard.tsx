@@ -10,7 +10,7 @@ export function LessonCard() {
     <article className="overflow-hidden rounded-3xl bg-surface-dark">
       <img src={media.julienne} alt="" className="h-36 w-full object-cover" />
       <div className="p-4">
-        <p className="text-xs font-bold text-primary uppercase">{session.lessonReviewed ? "Reviewed" : "Ready to start"}</p>
+        <p className="text-xs font-bold text-primary uppercase">{session.lessonReviewed ? "Reviewed" : "Extra practice"}</p>
         <h3 className="text-xl font-bold">{lesson.title}</h3>
         <p className="mt-1 text-sm text-text-secondary">{lesson.detail}</p>
         <Link to="/lesson" className="mt-4 flex items-center justify-center rounded-full bg-primary py-3 font-bold text-black">
