@@ -10,16 +10,16 @@ Lead: Claude (Claude Code). Last updated: 2026-12-25.
 | Frontend build | Builds clean (Vite, 337 kB JS) | Yes |
 | Coach (Claude + Ollama) | Works locally; safety suite pinned | Yes, locally |
 | Screens (Stitch redesign, 16 routes) | Done | Mostly |
-| **Login** | Fake — name saved in browser only, password ignored | **No** |
-| **Payment** | Fake — hand-built card form, no charge | **No — must remove** |
+| **Login** | Not built. The screen asks only for a first name, saved in the browser | **No** |
+| **Payment** | Card form removed. Enrollment stays closed until a hosted checkout page is set | **No** |
 | **Backend hosting** | None. README says "do not expose publicly" | **No** |
-| **Backend abuse guard** | Origin check only. No login, no rate limit, no spend cap | **No** |
-| **Cloudflare config** | `wrangler.jsonc` serves `frontend/` (source), not `frontend/dist`; no SPA fallback | **No** |
+| **Backend abuse guard** | Sign-in lock built and tested; the website does not send a sign-in yet. No rate limit, no spend cap | **No** |
+| Cloudflare config | Builds the app and serves every page | Yes |
 | **Terms / Privacy** | 3-line placeholders | **No** |
-| Coach URL | Defaults to `ws://localhost:8000` | **No** |
+| Coach URL | Set by `VITE_COACH_WS_URL`; shows "not switched on" until then | Yes |
 | **Paid program content** | 1 written lesson, 1 steak walkthrough, 6 of 16 weeks listed by title only; the lesson "video" is a photo | **No — owner decides what is sold** |
-| **Made-up progress** | New users see fixed stats (7-day streak, 94% grade, Week 7 of 16) | **No — must remove** |
-| **Sales claims** | "$499" crossed out, "30+ languages" vs 4, gift is a knife on one screen and an apron on another | **No — owner confirms or we remove** |
+| Made-up progress | Removed. Progress now comes only from the lesson quiz, saved in the browser | Yes |
+| Sales claims | Removed: crossed-out $499, 30+ languages, certificate, graduation gift, 14-day cancel window, "Chef Marcus". Each can return once the owner confirms it | Yes |
 | Open PRs | 1 Dependabot (fastapi #47) | Copilot |
 | Stale issues | #25–#29, #34 (old Copilot runs) | Copilot |
 

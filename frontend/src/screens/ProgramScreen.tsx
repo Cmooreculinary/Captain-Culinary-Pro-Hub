@@ -2,12 +2,11 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { Icon } from "../components/ui";
 import { media } from "../media";
-import { curriculum, PRICE } from "../program";
+import { checkoutUrl, curriculum, PRICE } from "../program";
 
 const reasons = [
   ["psychology", "AI Chef Feedback", "Cap corrects one technique at a time, from what you tell him."],
-  ["translate", "30+ Languages", "Instruction in your language, so the lesson stays clear."],
-  ["restaurant", "Graduation Gift", "A Japanese steel chef's knife when you finish the 16 weeks."],
+  ["front_hand", "Safety First", "Clear station and washed hands before the heat goes on."],
 ];
 
 export function ProgramScreen() {
@@ -19,14 +18,6 @@ export function ProgramScreen() {
         <button type="button" className="pointer-events-auto flex size-10 items-center justify-center rounded-full bg-white/10" aria-label="Back" onClick={() => navigate(-1)}>
           <Icon name="arrow_back" />
         </button>
-        <div className="pointer-events-auto flex gap-3">
-          <button type="button" className="flex size-10 items-center justify-center rounded-full bg-white/10" aria-label="Share program" onClick={() => void navigator.clipboard?.writeText(window.location.href)}>
-            <Icon name="ios_share" />
-          </button>
-          <Link to="/catalog" className="flex size-10 items-center justify-center rounded-full bg-white/10" aria-label="Save to catalog">
-            <Icon name="favorite_border" />
-          </Link>
-        </div>
       </div>
 
       <div className="relative min-h-[450px] h-[55vh]">
@@ -37,15 +28,12 @@ export function ProgramScreen() {
             <span className="inline-flex items-center gap-1 rounded-full bg-primary/90 px-3 py-1 text-xs font-bold uppercase">
               <Icon name="school" className="text-[16px]" /> Pro foundations
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs">
-              <Icon name="workspace_premium" className="text-[16px]" /> Certificate
-            </span>
           </div>
           <h1 className="text-4xl leading-[1.1] font-bold">
             Master the Art <br /> of <span className="text-primary">Cooking</span>
           </h1>
           <p className="mt-2 max-w-md text-lg font-light text-gray-300">
-            A 16-week journey from novice to pro, coached by Captain Culinary.
+            A 16-week cooking program, coached by Captain Culinary.
           </p>
         </div>
       </div>
@@ -68,8 +56,8 @@ export function ProgramScreen() {
 
         <section>
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-bold">Curriculum</h2>
-            <Link to="/catalog" className="text-sm font-medium text-primary">View Syllabus</Link>
+            <h2 className="text-xl font-bold">{checkoutUrl ? "Curriculum" : "Planned curriculum"}</h2>
+            <Link to="/catalog" className="text-sm font-medium text-primary">See what is ready</Link>
           </div>
           <ol className="relative space-y-6 border-l border-primary/40 pl-6">
             {curriculum.map((item) => (
@@ -82,23 +70,15 @@ export function ProgramScreen() {
           </ol>
         </section>
 
-        <section className="flex items-center gap-4 rounded-2xl bg-surface-dark p-4">
-          <img src={media.marcus} alt="" className="size-16 rounded-full object-cover" />
-          <div>
-            <h2 className="text-sm font-bold text-text-secondary">Your Head Chef</h2>
-            <h3 className="text-lg font-bold">Chef Marcus</h3>
-            <p className="text-sm text-gray-400">Program instructor. Cap coaches the live sessions.</p>
-          </div>
-        </section>
       </div>
 
       <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-md -translate-x-1/2 items-center justify-between border-t border-white/10 bg-background-dark/95 px-5 py-4 backdrop-blur">
         <div>
-          <p className="text-xs text-text-secondary">Total Price</p>
-          <p className="text-2xl font-extrabold">{PRICE} <span className="text-sm text-white/40 line-through">$499</span></p>
+          <p className="text-xs text-text-secondary">{checkoutUrl ? "Total Price" : "Planned price"}</p>
+          <p className="text-2xl font-extrabold">{PRICE}</p>
         </div>
         <Link to="/enroll" className="flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-bold text-black">
-          Enroll Now <Icon name="arrow_forward" />
+          {checkoutUrl ? "Enroll Now" : "See Details"} <Icon name="arrow_forward" />
         </Link>
       </div>
     </div>

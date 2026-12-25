@@ -3,12 +3,14 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { Icon } from "../components/ui";
 import { media } from "../media";
-import { quiz } from "../program";
+import { lesson, quiz } from "../program";
+import { useSession } from "../session";
 
 export function LessonScreen() {
   const navigate = useNavigate();
+  const { reviewLesson } = useSession();
   const [tab, setTab] = useState<"Overview" | "Exercises" | "Discussion">("Overview");
-  const [tasks, setTasks] = useState([true, false]);
+  const [tasks, setTasks] = useState([false, false]);
   const [quizOpen, setQuizOpen] = useState(false);
   const [question, setQuestion] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -26,6 +28,7 @@ export function LessonScreen() {
     window.setTimeout(() => {
       if (question + 1 >= quiz.length) {
         setFinished(true);
+        if (nextCorrect / quiz.length >= 0.8) reviewLesson();
       } else {
         setQuestion((value) => value + 1);
         setPicked(null);
@@ -38,26 +41,19 @@ export function LessonScreen() {
       <header className="flex items-center justify-between px-4 pt-4">
         <button type="button" aria-label="Back" onClick={() => navigate(-1)}><Icon name="arrow_back" /></button>
         <div className="text-center">
-          <p className="text-xs font-bold tracking-widest text-primary uppercase">Week 3</p>
+          <p className="text-xs font-bold tracking-widest text-primary uppercase">Lesson</p>
           <h1 className="font-bold">Knife Skills</h1>
         </div>
-        <Icon name="bookmark_border" className="text-text-secondary" />
+        <span className="w-6" />
       </header>
 
       <div className="relative mx-4 mt-4 overflow-hidden rounded-3xl">
         <img src={media.julienne} alt="Hands practicing a julienne cut on a board" className="h-52 w-full object-cover" />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="flex size-14 items-center justify-center rounded-full bg-black/50">
-            <Icon name="play_arrow" filled className="text-3xl" />
-          </span>
-        </div>
-        <p className="absolute bottom-3 left-3 text-xs font-bold">4:12 / 12:45</p>
       </div>
 
       <div className="px-5 pt-5">
-        <h2 className="text-3xl font-extrabold">Mastering the Julienne Cut</h2>
+        <h2 className="text-3xl font-extrabold">{lesson.title}</h2>
         <div className="mt-3 flex gap-4 text-sm text-text-secondary">
-          <span className="inline-flex items-center gap-1"><Icon name="schedule" className="text-primary" /> 12 min</span>
           <span className="inline-flex items-center gap-1"><Icon name="signal_cellular_alt" className="text-primary" /> Intermediate</span>
           <span className="inline-flex items-center gap-1"><Icon name="restaurant" className="text-primary" /> French</span>
         </div>
@@ -113,10 +109,10 @@ export function LessonScreen() {
 
       <div className="fixed bottom-0 left-1/2 flex w-full max-w-md -translate-x-1/2 items-center justify-between bg-background-dark/95 px-5 py-4">
         <button type="button" className="inline-flex items-center gap-1 font-bold" onClick={() => navigate("/catalog")}>
-          <Icon name="arrow_back" /> Previous
+          <Icon name="arrow_back" /> Catalog
         </button>
         <Link to="/cook" className="inline-flex items-center gap-1 rounded-full bg-primary px-5 py-3 font-bold text-black">
-          Next Lesson <Icon name="arrow_forward" />
+          Cook with Cap <Icon name="arrow_forward" />
         </Link>
       </div>
 

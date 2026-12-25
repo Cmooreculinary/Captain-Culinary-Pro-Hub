@@ -5,7 +5,7 @@ const items = [
   { name: "Neutral oil", note: "A thin coat in the pan", icon: "water_drop" },
   { name: "Kosher salt", note: "Season just before the sear", icon: "grain" },
   { name: "Thermometer", note: "Your doneness check", icon: "device_thermostat" },
-  { name: "Dry towel", note: "Under the board", icon: "dry" },
+  { name: "Dry towel", note: "By the board, for dry hands", icon: "dry" },
 ];
 
 export function PantryScreen() {

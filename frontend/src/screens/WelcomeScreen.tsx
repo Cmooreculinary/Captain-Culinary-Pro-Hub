@@ -68,11 +68,11 @@ export function WelcomeScreen() {
             <span className="block text-primary">Your Kitchen.</span>
           </h1>
           <p className="mx-auto mt-2 max-w-[95%] text-sm leading-relaxed font-medium text-white/60">
-            Master cooking with classes and hands-on modules. Cap coaches one action at a time, from what you tell him.
+            Cap is your AI kitchen coach. He coaches one action at a time, from what you tell him.
           </p>
           <div className="mt-2 flex flex-wrap justify-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-white/5 px-3 py-1 text-[11px] font-bold">
-              <Icon name="school" className="text-[16px] text-primary" /> Modules
+              <Icon name="checklist" className="text-[16px] text-primary" /> One step at a time
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-white/5 px-3 py-1 text-[11px] font-bold">
               <Icon name="record_voice_over" className="text-[16px] text-primary" /> Conversational
@@ -88,7 +88,7 @@ export function WelcomeScreen() {
             Start Cooking Live
           </Link>
           <Link to="/login" className="py-2 text-center text-sm font-bold">
-            Log In
+            Tell Cap your name
           </Link>
         </div>
       </main>

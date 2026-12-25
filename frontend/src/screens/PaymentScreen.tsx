@@ -3,18 +3,16 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { Icon } from "../components/ui";
 import { media } from "../media";
-import { PRICE } from "../program";
+import { checkoutUrl, PRICE } from "../program";
 
 // Card entry happens only on the hosted checkout page (e.g. a Stripe Payment
 // Link). This app never renders card fields or sees card numbers.
-const checkoutUrl = import.meta.env.VITE_CHECKOUT_URL?.trim() || "";
-
 export function PaymentScreen() {
   const navigate = useNavigate();
   const [note, setNote] = useState("");
 
   const goToCheckout = () => {
-    if (!checkoutUrl.startsWith("https://")) {
+    if (!checkoutUrl) {
       setNote("Checkout opens at launch. Nothing has been charged.");
       return;
     }
@@ -56,7 +54,7 @@ export function PaymentScreen() {
           <span>{PRICE}.00</span>
         </button>
         <p className="py-6 text-center text-xs text-text-secondary">
-          <Link className="underline" to="/terms">Terms of Service</Link> · <Link className="underline" to="/privacy">Refund Policy</Link>
+          <Link className="underline" to="/terms">Terms of Service</Link> · <Link className="underline" to="/privacy">Privacy Policy</Link>
         </p>
       </div>
     </div>

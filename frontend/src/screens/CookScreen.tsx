@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Icon, Sheet } from "../components/ui";
 import { useCoach } from "../coach";
 import { media } from "../media";
-import { recipes, steakSteps } from "../program";
+import { recipes, recipeSteps, steakSteps } from "../program";
 
 function formatClock(total: number) {
   const minutes = Math.floor(total / 60);
@@ -17,9 +17,10 @@ export function CookScreen() {
   const [params] = useSearchParams();
   const recipe = recipes.find((item) => item.id === params.get("recipe"));
   const coach = useCoach();
-  const [stepIndex, setStepIndex] = useState(3);
-  const [running, setRunning] = useState(true);
-  const [seconds, setSeconds] = useState(174);
+  const steps = useMemo(() => (recipe ? recipeSteps(recipe.title) : steakSteps), [recipe]);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [seconds, setSeconds] = useState(0);
   const [sheet, setSheet] = useState<"more" | "ingredients" | "steps" | null>(null);
 
   useEffect(() => {
@@ -36,7 +37,7 @@ export function CookScreen() {
     return () => window.clearInterval(timer);
   }, [running]);
 
-  const step = steakSteps[stepIndex] ?? steakSteps[0];
+  const step = steps[stepIndex] ?? steps[0];
   const latestCoachLine = [...coach.entries].reverse().find((entry) => entry.role === "captain" || entry.role === "system");
   const liveText = coach.streamingText || latestCoachLine?.text;
 
@@ -48,9 +49,14 @@ export function CookScreen() {
     [recipe],
   );
 
+  const showStep = (index: number) => {
+    setStepIndex(index);
+    setSeconds(steps[index]?.seconds ?? 0);
+    setRunning(false);
+  };
+
   const goToStep = (nextIndex: number, message: string) => {
-    const bounded = Math.min(steakSteps.length - 1, Math.max(0, nextIndex));
-    setStepIndex(bounded);
+    showStep(Math.min(steps.length - 1, Math.max(0, nextIndex)));
     coach.sendText(message);
   };
 
@@ -85,10 +91,10 @@ export function CookScreen() {
         </button>
         <div className="flex flex-col items-center gap-1.5">
           <h2 className="text-xs font-bold tracking-[0.2em] text-text-secondary uppercase">
-            Step {stepIndex + 1} of {steakSteps.length}
+            Step {stepIndex + 1} of {steps.length}
           </h2>
           <div className="flex items-center gap-1.5">
-            {steakSteps.slice(0, 5).map((_, index) => (
+            {steps.slice(0, 5).map((_, index) => (
               <span
                 key={index}
                 className={`rounded-full ${index === Math.min(stepIndex, 4) ? "size-2 bg-primary" : "size-1.5 bg-white/20"}`}
@@ -109,20 +115,24 @@ export function CookScreen() {
             <img src={recipe?.image ?? media.steak} alt="" className="h-full w-full object-cover" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
-          <button
-            type="button"
-            className="absolute inset-0 flex items-center justify-center"
-            aria-label={running ? "Pause timer" : "Start timer"}
-            onClick={() => setRunning((current) => !current)}
-          >
-            <span className="flex size-16 items-center justify-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md">
-              <Icon name={running ? "pause" : "play_arrow"} filled className="text-4xl" />
-            </span>
-          </button>
-          <div className="absolute top-4 right-4 flex items-center gap-2 rounded-2xl border border-white/10 bg-black/60 px-4 py-2 backdrop-blur-xl">
-            <span className={`size-2 rounded-full ${coach.connection === "ready" ? "animate-pulse bg-primary" : "bg-white/40"}`} />
-            <span className="font-mono text-xl font-bold tracking-widest">{formatClock(seconds)}</span>
-          </div>
+          {step.seconds && (
+            <>
+              <button
+                type="button"
+                className="absolute inset-0 flex items-center justify-center"
+                aria-label={running ? "Pause timer" : "Start timer"}
+                onClick={() => setRunning((current) => !current)}
+              >
+                <span className="flex size-16 items-center justify-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md">
+                  <Icon name={running ? "pause" : "play_arrow"} filled className="text-4xl" />
+                </span>
+              </button>
+              <div className="absolute top-4 right-4 flex items-center gap-2 rounded-2xl border border-white/10 bg-black/60 px-4 py-2 backdrop-blur-xl">
+                <Icon name="timer" className="text-primary" />
+                <span className="font-mono text-xl font-bold tracking-widest">{formatClock(seconds)}</span>
+              </div>
+            </>
+          )}
           <div className="absolute right-4 bottom-4 left-4 flex gap-3">
             <button type="button" className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-black/40 text-xs font-bold tracking-wide uppercase" onClick={() => setSheet("ingredients")}>
               <Icon name="inventory_2" className="text-sm" /> Ingredients
@@ -138,7 +148,7 @@ export function CookScreen() {
           <h3 className="text-3xl leading-[1.1] font-bold tracking-tight">{step.action}</h3>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-[#2e2518] to-[#1f1912] p-4">
+        <div className="relative shrink-0 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-[#2e2518] to-[#1f1912] p-4">
           <div className="flex items-start gap-4">
             <div className="rounded-xl bg-primary/20 p-2.5 text-primary">
               <Icon name="smart_toy" filled className="text-2xl" />
@@ -151,6 +161,7 @@ export function CookScreen() {
                 </span>
               </div>
               <p className="text-sm leading-snug text-gray-200">{liveText || step.insight}</p>
+              {coach.connection !== "ready" && <p className="mt-2 text-xs text-text-secondary">{coach.runtimeNote}</p>}
             </div>
           </div>
         </div>
@@ -217,9 +228,9 @@ export function CookScreen() {
       {sheet === "steps" && (
         <Sheet title="Full steps" onClose={() => setSheet(null)}>
           <ol className="flex flex-col gap-3">
-            {steakSteps.map((item, index) => (
+            {steps.map((item, index) => (
               <li key={item.action}>
-                <button type="button" className="w-full text-left" onClick={() => { setStepIndex(index); setSheet(null); }}>
+                <button type="button" className="w-full text-left" onClick={() => { showStep(index); setSheet(null); }}>
                   <span className="text-xs font-bold text-primary">Step {index + 1}</span>
                   <p className="font-semibold">{item.action}</p>
                 </button>

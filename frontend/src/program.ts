@@ -2,13 +2,21 @@ import { media } from "./media";
 
 export const PRICE = "$199";
 
+// Enrollment stays closed until a hosted https checkout page is configured.
+const configuredCheckout = import.meta.env.VITE_CHECKOUT_URL?.trim() || "";
+export const checkoutUrl = configuredCheckout.startsWith("https://") ? configuredCheckout : "";
+
+export const lesson = {
+  title: "Mastering the Julienne Cut",
+  detail: "The claw grip, a stable board, and matchsticks that match.",
+};
+
 export const recipes = [
   {
     id: "ramen",
     title: "Spicy Miso Ramen",
     time: "45 min",
     level: "Expert",
-    match: "98% Match",
     image: media.ramen,
     picked: true,
   },
@@ -17,7 +25,6 @@ export const recipes = [
     title: "Truffle Pasta",
     time: "20 min",
     level: "Intermediate",
-    match: "85% Match",
     image: media.pasta,
     picked: true,
   },
@@ -26,7 +33,6 @@ export const recipes = [
     title: "Avocado Toast",
     time: "10 min",
     level: "Easy",
-    match: "72% Match",
     image: media.toast,
     picked: true,
   },
@@ -35,7 +41,6 @@ export const recipes = [
     title: "Golden Risotto",
     time: "30 min",
     level: "Intermediate",
-    match: "",
     image: media.risotto,
     picked: false,
   },
@@ -44,7 +49,6 @@ export const recipes = [
     title: "Classic Burger",
     time: "25 min",
     level: "Easy",
-    match: "",
     image: media.burger,
     picked: false,
   },
@@ -53,7 +57,6 @@ export const recipes = [
     title: "Super Green Salad",
     time: "15 min",
     level: "Easy",
-    match: "",
     image: media.salad,
     picked: false,
   },
@@ -62,7 +65,6 @@ export const recipes = [
     title: "Spicy Chicken Curry",
     time: "50 min",
     level: "Hard",
-    match: "",
     image: media.curry,
     picked: false,
   },
@@ -70,7 +72,16 @@ export const recipes = [
 
 export type RecipeId = (typeof recipes)[number]["id"];
 
-export const steakSteps = [
+export type Step = {
+  title: string;
+  action: string;
+  detail: string;
+  insight: string;
+  /** Length of the kitchen timer, for steps that wait on one. */
+  seconds?: number;
+};
+
+export const steakSteps: Step[] = [
   {
     title: "Clear the station",
     action: "Clear a dry space beside the burner, Chef.",
@@ -99,6 +110,7 @@ export const steakSteps = [
     title: "Hands off",
     action: "Leave the steak alone.",
     detail: "Tell me when three minutes have passed.",
+    seconds: 180,
     insight: "Moving it now tears the crust. Wait, then tell me the time.",
   },
   {
@@ -117,6 +129,7 @@ export const steakSteps = [
     title: "Second side",
     action: "Leave the second side untouched.",
     detail: "Tell me when three minutes are up.",
+    seconds: 180,
     insight: "Same rule. Hands off until you call the time.",
   },
   {
@@ -135,6 +148,7 @@ export const steakSteps = [
     title: "Rest timer",
     action: "Leave it to rest.",
     detail: "Tell me when five minutes have passed.",
+    seconds: 300,
     insight: "Resting keeps the juices in the meat. Wait for your timer.",
   },
   {
@@ -143,40 +157,21 @@ export const steakSteps = [
     detail: "Show yourself the inside, then tell me what you see.",
     insight: "One slice. Then tell me the color in the center.",
   },
-] as const;
-
-export const modules = [
-  {
-    week: "Week 1: Mise en Place",
-    detail: "Precision cutting, knife maintenance, and kitchen organization.",
-    state: "done" as const,
-  },
-  {
-    week: "Week 2: Stocks & Sauces",
-    detail: "Grand sauces and clear broths, the base of the cooking.",
-    state: "done" as const,
-  },
-  {
-    week: "Week 3: Dry Heat Methods",
-    detail: "Roasting, grilling, and sautéing proteins.",
-    state: "done" as const,
-  },
-  {
-    week: "Week 4: Moist Heat",
-    detail: "Poaching, steaming, and braising. Lesson 2 of 5.",
-    state: "active" as const,
-  },
-  {
-    week: "Week 5: Vegetables & Herbs",
-    detail: "Selecting, storing, and preparing seasonal produce.",
-    state: "locked" as const,
-  },
-  {
-    week: "Week 6: Eggs & Dairy",
-    detail: "Omelets, custards, and cheese.",
-    state: "locked" as const,
-  },
 ];
+
+/** Recipes have no written walkthrough. Set the station, then live coaching takes over. */
+export function recipeSteps(title: string): Step[] {
+  return [
+    ...steakSteps.slice(0, 2),
+    {
+      title: "Call the board",
+      action: `Tell Cap what you have for the ${title}.`,
+      detail: "Live coaching picks up from here, one action at a time.",
+      insight: "Start with one ingredient, Chef. What is on the board?",
+    },
+  ];
+}
+
 
 export const curriculum = [
   {
