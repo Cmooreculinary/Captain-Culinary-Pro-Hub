@@ -4,8 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    - cron: "0 6 * * 1" # weekly, Monday 06:00 UTC
+  # Weekly run paused at the operator's request (2026-12-25). Uncomment to resume.
+  # schedule:
+  #   - cron: "0 6 * * 1" # weekly, Monday 06:00 UTC
 
 jobs:
   backend-audit:
