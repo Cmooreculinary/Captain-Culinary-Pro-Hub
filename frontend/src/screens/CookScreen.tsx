@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
+import { Cap } from "../components/Cap";
 import { Icon, Sheet } from "../components/ui";
 import { useCoach } from "../coach";
 import { media } from "../media";
@@ -150,9 +151,11 @@ export function CookScreen() {
 
         <div className="relative shrink-0 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-[#2e2518] to-[#1f1912] p-4">
           <div className="flex items-start gap-4">
-            <div className="rounded-xl bg-primary/20 p-2.5 text-primary">
-              <Icon name="smart_toy" filled className="text-2xl" />
-            </div>
+            <Cap
+              view="face"
+              gesturing={Boolean(coach.streamingText) || coach.speaking}
+              className="size-16 shrink-0 rounded-full border-2 border-primary"
+            />
             <div>
               <div className="mb-1 flex items-center gap-2">
                 <p className="text-xs font-bold tracking-widest text-primary uppercase">Captain AI</p>
