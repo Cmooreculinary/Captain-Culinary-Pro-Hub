@@ -7,6 +7,7 @@ export const units: { id: number; title: string }[] = [
   { id: 4, title: "Expediting & Prep" },
   { id: 5, title: "History & Culture" },
   { id: 6, title: "Recipes & Teaching" },
+  { id: 7, title: "Food Business" },
 ];
 
 export const classes: CookingClass[] = [
@@ -139,6 +140,70 @@ export const classes: CookingClass[] = [
         options: ["Catch it by the handle", "Stop it with your foot", "Step back and let it fall"],
         answer: 2,
         why: "A falling knife is never worth catching.",
+      },
+    ],
+  },
+  {
+    id: "mirepoix",
+    unit: 1,
+    title: "Mirepoix",
+    summary: "Turn onion, carrot and celery into the even flavor base behind soups, sauces and stews.",
+    minutes: 15,
+    levels: [1, 3],
+    icon: "nutrition",
+    sections: [
+      {
+        heading: "Two, one, one",
+        body: "Mirepoix is a mix of onion, carrot and celery. The classic ratio is 2 parts onion, 1 part carrot and 1 part celery. For one pound, that is 8 ounces of onion, 4 ounces of carrot and 4 ounces of celery. It is the starting flavor for stocks, soups, sauces, stews and braises. The goal here is control, Chef. Speed can wait.",
+      },
+      {
+        heading: "From whole to small dice",
+        body: "Every vegetable takes the same road: whole, trimmed, planks, sticks, dice. Trim the ends first. Give round carrots a flat side so they cannot roll. Cut planks, then cut the planks into sticks. Turn the sticks and cut across them for dice. An onion already has layers, so its cuts follow the layers instead.",
+      },
+      {
+        heading: "Why even pieces matter",
+        body: "Small pieces cook faster than big ones. Mix the two sizes and some burn while others stay hard. Even pieces soften together and give an even flavor. Match the size to the cooking time. Small dice suits a quick soup or sauce. Large chunks suit a stock that simmers for hours.",
+      },
+      {
+        heading: "One idea, many kitchens",
+        body: "Other cooks build on the same idea. The Cajun trinity uses 2 parts onion, 1 part celery and 1 part bell pepper. It starts dishes like jambalaya. White mirepoix uses onion, celery, parsnip and leek in equal parts. It keeps pale stocks and sauces pale.",
+      },
+    ],
+    practice: [
+      "Weigh out 8 ounces of onion, 4 ounces of carrot and 4 ounces of celery.",
+      "Cut one peeled carrot into small dice, using the claw hand.",
+      "Compare your largest and smallest carrot pieces side by side.",
+    ],
+    quiz: [
+      {
+        prompt: "What is the classic mirepoix ratio?",
+        options: ["Equal parts of each", "2 onion, 1 carrot, 1 celery", "1 onion, 2 carrot, 2 celery"],
+        answer: 1,
+        why: "Onion leads with 2 parts. Carrot and celery get 1 part each.",
+      },
+      {
+        prompt: "Why cut the pieces the same size?",
+        options: ["They cook at the same pace", "They weigh less", "They need no trimming"],
+        answer: 0,
+        why: "Uneven pieces leave some burnt and some hard.",
+      },
+      {
+        prompt: "What comes right after planks?",
+        options: ["Dice", "Trimming", "Sticks"],
+        answer: 2,
+        why: "Planks become sticks, and sticks become dice.",
+      },
+      {
+        prompt: "Which vegetable replaces carrot in the Cajun trinity?",
+        options: ["Parsnip", "Bell pepper", "Leek"],
+        answer: 1,
+        why: "The trinity is onion, celery and bell pepper.",
+      },
+      {
+        prompt: "Which cut suits a stock that simmers for hours?",
+        options: ["Large chunks", "Tiny dice", "Thin ribbons"],
+        answer: 0,
+        why: "Long cooking gives big pieces time to share their flavor.",
       },
     ],
   },
@@ -915,6 +980,74 @@ export const classes: CookingClass[] = [
     ],
   },
   {
+    id: "rice-around-the-world",
+    unit: 5,
+    title: "Rice Around the World",
+    summary: "Meet the grains behind risotto, sushi and paella, and learn why each one cooks its own way.",
+    minutes: 15,
+    levels: [1, 3],
+    icon: "rice_bowl",
+    sections: [
+      {
+        heading: "One grain, many tables",
+        body: "Rice is a staple food for more than half of the world's people. About 90% of it is grown in Asia, and it is a daily food in much of Latin America and Africa too. When you learn how another family cooks rice, you learn a little about their table. Come to it curious, Chef.",
+      },
+      {
+        heading: "Know your grain",
+        body: "Basmati from India is very long and fragrant. Jasmine from Thailand is also fragrant, but softer and a little sticky. Japanese sushi rice is a sticky short grain. Italian arborio is oval and sticky, which suits risotto. Spanish bomba goes into paella and stays less sticky than most short grains.",
+      },
+      {
+        heading: "Why some rice sticks",
+        body: "Rice holds two kinds of starch, amylose and amylopectin. The balance between them shapes the texture. More amylose tends to give firm, separate grains. More amylopectin tends to give soft, sticky ones. That is why swapping one rice for another can change the whole dish.",
+      },
+      {
+        heading: "Match the method to the dish",
+        body: "Rinsing washes off loose starch, which helps grains stay separate. Risotto skips the rinse because that starch helps make it creamy. Risotto wants regular stirring. Paella is left alone so the bottom can crisp. For a covered pot, keep the lid on while it cooks. Follow the water amount on your own package, because it changes with the grain.",
+      },
+      {
+        heading: "Treat leftovers with care",
+        body: "Cooked rice can carry spores that survive cooking. Left warm, they can make a toxin that reheating does not destroy. Do not leave cooked rice at room temperature for more than 2 hours. Spread it in a shallow pan so it cools faster, then refrigerate it. When you are unsure how long it sat out, throw it out.",
+      },
+    ],
+    practice: [
+      "Read the water amount on a package of rice in your kitchen.",
+      "Rinse one cup of long-grain rice until the water runs clearer.",
+      "Ask someone about a rice dish they grew up with.",
+    ],
+    quiz: [
+      {
+        prompt: "About how many of the world's people rely on rice as a staple?",
+        options: ["One in ten", "More than half", "Nearly everyone"],
+        answer: 1,
+        why: "Rice is a staple for over half of the world's population.",
+      },
+      {
+        prompt: "Which rice is used for risotto here?",
+        options: ["Basmati", "Jasmine", "Arborio"],
+        answer: 2,
+        why: "Arborio's starch helps make risotto creamy.",
+      },
+      {
+        prompt: "Why rinse long-grain rice?",
+        options: ["To wash off loose starch", "To cook it early", "To add flavor"],
+        answer: 0,
+        why: "Less loose starch helps the grains stay separate.",
+      },
+      {
+        prompt: "How long can cooked rice sit at room temperature?",
+        options: ["Overnight", "No more than 2 hours", "Up to 6 hours"],
+        answer: 1,
+        why: "After 2 hours the risk of toxin from surviving spores goes up.",
+      },
+      {
+        prompt: "Rice sat out all night. Does reheating fix it?",
+        options: ["Yes, if it steams", "Yes, if you add water", "No, throw it out"],
+        answer: 2,
+        why: "The toxin can survive reheating.",
+      },
+    ],
+  },
+  {
     id: "following-recipes",
     unit: 6,
     title: "Following Recipes",
@@ -1039,6 +1172,138 @@ export const classes: CookingClass[] = [
         options: ["Ask them to say the key point back", "Assume they got it", "Ask if you talked too much"],
         answer: 0,
         why: "Their own words show what they understood.",
+      },
+    ],
+  },
+  {
+    id: "food-truck-concept",
+    unit: 7,
+    title: "Food Truck Concept",
+    summary: "Shape a food truck idea with a clear name, a short menu and a customer in mind.",
+    minutes: 20,
+    levels: [2, 5],
+    icon: "local_shipping",
+    sections: [
+      {
+        heading: "Do one thing well",
+        body: "A food truck is a small kitchen with a big purpose. Space is tight, so focus pays. Say your idea in one sentence. If it takes three, trim it. A focused truck is easier to run, easier to remember and easier to stock, Chef.",
+      },
+      {
+        heading: "Five parts of a concept",
+        body: "A strong concept has a name, an idea, a menu, a customer and a service promise. The name should be easy to say. The idea is the one thing you do well. The menu proves it. The customer is who you cook for. The promise is how you treat them. Each part should support the others.",
+      },
+      {
+        heading: "Start with three items",
+        body: "Sketch three menu items first. Pick dishes that share ingredients, so less goes to waste. Pick dishes you can serve quickly from a small line. Pick food that still eats well a few minutes later, out of a box. Cook each one several times before you call it ready.",
+      },
+      {
+        heading: "Know the legal side early",
+        body: "Expect to need permits and health inspections before you sell. Many places also require a licensed kitchen base, often called a commissary, and cooking at home for the truck may not be allowed. Fire rules can apply to fryers and cooktops. The rules change by state and city. Call your local health department and fire department before you buy a truck.",
+      },
+    ],
+    practice: [
+      "Write your food truck idea in one sentence.",
+      "List three menu items that share at least two ingredients.",
+      "Find the phone number of your local health department.",
+    ],
+    quiz: [
+      {
+        prompt: "What makes a small truck easier to run?",
+        options: ["A huge menu", "A clear focus", "Loud music"],
+        answer: 1,
+        why: "A tight space rewards doing one thing well.",
+      },
+      {
+        prompt: "Why choose dishes that share ingredients?",
+        options: ["Less waste and less to stock", "They all taste the same", "They need no prep"],
+        answer: 0,
+        why: "Shared ingredients save space and money.",
+      },
+      {
+        prompt: "What is a commissary?",
+        options: ["A type of fryer", "A parking ticket", "A licensed kitchen base for the truck"],
+        answer: 2,
+        why: "Many places require a truck to work from one.",
+      },
+      {
+        prompt: "Who should you call before you buy a truck?",
+        options: ["Your local health department", "A sign painter", "A radio station"],
+        answer: 0,
+        why: "Their rules can shape which truck and kitchen you need.",
+      },
+      {
+        prompt: "What does the service promise describe?",
+        options: ["The size of the truck", "How you treat your customers", "The price of fuel"],
+        answer: 1,
+        why: "It is the care you want every customer to get.",
+      },
+    ],
+  },
+  {
+    id: "restaurant-hospitality",
+    unit: 7,
+    title: "Restaurant Hospitality",
+    summary: "Learn what makes a guest feel welcome, and sketch a restaurant built around that feeling.",
+    minutes: 20,
+    levels: [2, 5],
+    icon: "storefront",
+    sections: [
+      {
+        heading: "Welcome comes first",
+        body: "Hospitality is genuine care for the person in front of you. Greet guests soon after they walk in. Look at them when they speak. Guests may forget a side dish, but they remember being ignored. Good food brings people in. Good care gives them a reason to return, Chef.",
+      },
+      {
+        heading: "Four legs of the table",
+        body: "A strong restaurant stands on hospitality, team, cleanliness and concept. Hospitality is how guests feel. The team is who makes it happen. Cleanliness shows in every corner. The concept is what you serve and why. Take one leg away and the table tips.",
+      },
+      {
+        heading: "One team, front and back",
+        body: "The front of house cares for guests. The back of house cooks and cleans. They need each other all night. Share changes early, such as a dish that has run out. Keep words short and respectful when it gets busy. Thank people by name at the end of the shift.",
+      },
+      {
+        heading: "When something goes wrong",
+        body: "Mistakes happen in every restaurant. Listen to the guest without cutting in. Say you are sorry. Offer a fix you can deliver, then check back. Treat an allergy question differently from a complaint. Never guess. Take the question to the kitchen, and tell the guest plainly if you cannot be sure.",
+      },
+      {
+        heading: "Put it on one page",
+        body: "Sketch your restaurant on one page. Write the name, the concept, the promise and the menu. Add the team, how you keep it clean, the guest you serve and the community around you. Read it as one story. If a line does not fit the story, change it.",
+      },
+    ],
+    practice: [
+      "Write down one time a restaurant made you feel welcome.",
+      "Write a one-sentence promise to your guests.",
+      "Show your one-page concept to someone you trust.",
+    ],
+    quiz: [
+      {
+        prompt: "What is hospitality?",
+        options: ["A fancy uniform", "Genuine care for the guest", "A long wine list"],
+        answer: 1,
+        why: "It is about how people feel in your care.",
+      },
+      {
+        prompt: "What are the four legs in this class?",
+        options: ["Hospitality, team, cleanliness, concept", "Food, wine, music, lights", "Price, speed, size, signs"],
+        answer: 0,
+        why: "Each one holds up the others.",
+      },
+      {
+        prompt: "The kitchen runs out of a dish. When do you tell the front of house?",
+        options: ["At closing", "Only if a guest complains", "Right away"],
+        answer: 2,
+        why: "Early news keeps servers from selling a dish you cannot make.",
+      },
+      {
+        prompt: "A guest asks if a dish contains nuts and you are not sure. What do you do?",
+        options: ["Ask the kitchen", "Say it is probably fine", "Change the subject"],
+        answer: 0,
+        why: "A guess about an allergy can put someone in danger.",
+      },
+      {
+        prompt: "A guest is unhappy with a meal. What comes first?",
+        options: ["Explain why they are wrong", "Listen without cutting in", "Bring the bill"],
+        answer: 1,
+        why: "You cannot fix a problem you have not heard.",
       },
     ],
   },
