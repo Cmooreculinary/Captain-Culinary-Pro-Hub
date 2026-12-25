@@ -1,6 +1,6 @@
 # Pro Hub — Launch Plan
 
-Lead: Claude (Claude Code). Last updated: 2026-10-24.
+Lead: Claude (Claude Code). Last updated: 2026-12-25.
 
 ## Where we stand
 
@@ -17,6 +17,9 @@ Lead: Claude (Claude Code). Last updated: 2026-10-24.
 | **Cloudflare config** | `wrangler.jsonc` serves `frontend/` (source), not `frontend/dist`; no SPA fallback | **No** |
 | **Terms / Privacy** | 3-line placeholders | **No** |
 | Coach URL | Defaults to `ws://localhost:8000` | **No** |
+| **Paid program content** | 1 written lesson, 1 steak walkthrough, 6 of 16 weeks listed by title only; the lesson "video" is a photo | **No — owner decides what is sold** |
+| **Made-up progress** | New users see fixed stats (7-day streak, 94% grade, Week 7 of 16) | **No — must remove** |
+| **Sales claims** | "$499" crossed out, "30+ languages" vs 4, gift is a knife on one screen and an apron on another | **No — owner confirms or we remove** |
 | Open PRs | 1 Dependabot (fastapi #47) | Copilot |
 | Stale issues | #25–#29, #34 (old Copilot runs) | Copilot |
 
@@ -33,7 +36,7 @@ touch our code.
 |---|---|---|---|
 | 0 | This plan + agent briefs | Claude | No |
 | 1 | Fix Cloudflare config, coach URL from env, remove card form | Claude | No |
-| 2 | Real sign-in (hosted auth) + session token on the coach socket | Claude | Pick provider (one question) |
+| 2 | Real sign-in (hosted auth) + session token on the coach socket. Backend lock built; sign-in screen waits on the provider | Claude | Pick provider (one question) |
 | 3 | Real payment: Stripe Checkout + webhook unlocks the program | Claude | Stripe account + connect Stripe |
 | 4 | Host backend: rate limit, per-user daily spend cap, explicit origins | Claude | Pick host |
 | 5 | Real Terms / Privacy / Refund / AI disclaimer | ChatGPT drafts, Claude wires in | **Lawyer review** |

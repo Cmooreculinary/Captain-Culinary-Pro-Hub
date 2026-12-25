@@ -37,6 +37,19 @@ def _parse_bool(raw: str) -> bool:
     raise ValueError(f"Invalid boolean value: {raw}")
 
 
+def _parse_auth_url(name: str, raw: str) -> str:
+    value = raw.strip()
+    if value:
+        parsed = urlparse(value)
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise ValueError(f"{name} must be an https URL")
+    return value
+
+
+def _is_local_origin(origin: str) -> bool:
+    return urlparse(origin).hostname in {"localhost", "127.0.0.1", "::1"}
+
+
 SUPPORTED_AGENT_PROVIDERS = ("claude", "ollama")
 
 
@@ -53,6 +66,9 @@ class Settings:
     agent_provider: str = "claude"
     anthropic_api_key: str = ""
     claude_model: str = "claude-fable-5-1"
+    auth_issuer: str = ""
+    auth_jwks_url: str = ""
+    auth_audience: str = ""
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -79,8 +95,16 @@ class Settings:
         if max_frame < 1024 or max_frame > 10 * 1024 * 1024:
             raise ValueError("MAX_CAMERA_FRAME_BYTES must be between 1024 and 10485760")
 
+        cors_origins = _parse_origins(os.getenv("CORS_ORIGINS", "http://localhost:5173"))
+        auth_issuer = _parse_auth_url("AUTH_ISSUER", os.getenv("AUTH_ISSUER", ""))
+        if not auth_issuer and not all(_is_local_origin(origin) for origin in cors_origins):
+            raise ValueError(
+                "AUTH_ISSUER is required when CORS_ORIGINS allows a public site; "
+                "without it anyone could use the coach"
+            )
+
         return cls(
-            cors_origins=_parse_origins(os.getenv("CORS_ORIGINS", "http://localhost:5173")),
+            cors_origins=cors_origins,
             ollama_base_url=base_url,
             ollama_model=os.getenv("OLLAMA_MODEL", "qwen3:1.7b").strip(),
             ollama_context_tokens=context_tokens,
@@ -91,6 +115,10 @@ class Settings:
             agent_provider=agent_provider,
             anthropic_api_key=os.getenv("ANTHROPIC_API_KEY", "").strip(),
             claude_model=os.getenv("CLAUDE_MODEL", "").strip() or "claude-fable-5-1",
+            auth_issuer=auth_issuer,
+            auth_jwks_url=_parse_auth_url("AUTH_JWKS_URL", os.getenv("AUTH_JWKS_URL", ""))
+            or (f"{auth_issuer.rstrip('/')}/.well-known/jwks.json" if auth_issuer else ""),
+            auth_audience=os.getenv("AUTH_AUDIENCE", "").strip(),
         )
 
     def origin_is_allowed(self, origin: str | None) -> bool:
