@@ -2,37 +2,33 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { discoverTabs, Icon, TabBar } from "../components/ui";
-import { media } from "../media";
 import { recipes } from "../program";
 import { useSession } from "../session";
 
-const filters = ["Trending", "Quick", "Vegan", "Dinner", "Asian", "Dessert", "Low-Carb"];
+const filters = ["All", "Quick", "Dinner", "Asian"];
 
 export function DiscoverScreen() {
   const navigate = useNavigate();
   const { session } = useSession();
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("Trending");
-  const name = session.name || "Alex";
+  const [filter, setFilter] = useState("All");
+  const name = session.name || "Chef";
 
   const visible = useMemo(() => {
     const text = query.trim().toLowerCase();
     return recipes.filter((recipe) => {
       const matchesText = !text || recipe.title.toLowerCase().includes(text);
       const matchesFilter =
-        filter === "Trending" ||
+        filter === "All" ||
         (filter === "Quick" && parseInt(recipe.time, 10) <= 20) ||
-        (filter === "Vegan" && recipe.id === "salad") ||
         (filter === "Dinner" && ["ramen", "pasta", "burger", "curry", "risotto"].includes(recipe.id)) ||
-        (filter === "Asian" && ["ramen", "curry"].includes(recipe.id)) ||
-        (filter === "Dessert" && false) ||
-        (filter === "Low-Carb" && recipe.id === "salad");
+        (filter === "Asian" && ["ramen", "curry"].includes(recipe.id));
       return matchesText && matchesFilter;
     });
   }, [filter, query]);
 
   const picked = visible.filter((recipe) => recipe.picked);
-  const community = visible.filter((recipe) => !recipe.picked);
+  const others = visible.filter((recipe) => !recipe.picked);
 
   return (
     <div className="flex min-h-dvh flex-col pb-2">
@@ -42,7 +38,9 @@ export function DiscoverScreen() {
           <h1 className="text-2xl font-extrabold">Ready to cook, {name}?</h1>
         </div>
         <button type="button" aria-label="Open profile" onClick={() => navigate("/path")}>
-          <img src={media.alex} alt="" className="size-12 rounded-full border-2 border-primary object-cover" />
+          <span className="flex size-12 items-center justify-center rounded-full border-2 border-primary text-primary">
+            <Icon name="person" />
+          </span>
         </button>
       </header>
 
@@ -50,12 +48,11 @@ export function DiscoverScreen() {
         <Icon name="search" className="text-text-secondary" />
         <input
           className="w-full bg-transparent py-3 outline-none"
-          placeholder="Search recipes, ingredients..."
+          placeholder="Search recipes"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           aria-label="Search recipes"
         />
-        <Icon name="mic" className="text-primary" />
       </label>
 
       <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto px-5">
@@ -68,7 +65,6 @@ export function DiscoverScreen() {
             }`}
             onClick={() => setFilter(item)}
           >
-            {item === "Trending" && <Icon name="local_fire_department" className="mr-1 align-[-4px] text-[16px]" />}
             {item}
           </button>
         ))}
@@ -88,9 +84,6 @@ export function DiscoverScreen() {
             >
               <div className="relative h-40 overflow-hidden rounded-3xl">
                 <img src={recipe.image} alt="" className="h-full w-full object-cover" />
-                <span className="absolute top-3 left-3 rounded-full bg-primary px-2 py-1 text-[11px] font-bold text-black">
-                  {recipe.match}
-                </span>
               </div>
               <p className="mt-2 font-bold">{recipe.title}</p>
               <p className="text-xs text-text-secondary">
@@ -103,9 +96,9 @@ export function DiscoverScreen() {
       </section>
 
       <section className="mt-6 flex-1 px-5">
-        <h2 className="mb-3 text-lg font-bold">Community Favorites</h2>
+        <h2 className="mb-3 text-lg font-bold">More to cook</h2>
         <div className="grid grid-cols-2 gap-3">
-          {community.map((recipe) => (
+          {others.map((recipe) => (
             <button
               key={recipe.id}
               type="button"

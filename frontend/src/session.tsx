@@ -4,6 +4,7 @@ const STORAGE_KEY = "captain-culinary-pro-session";
 
 export type Session = {
   name: string;
+  lessonReviewed: boolean;
   enrolled: boolean;
   paid: boolean;
   methodLabel: string;
@@ -13,6 +14,7 @@ export type Session = {
 
 const emptySession: Session = {
   name: "",
+  lessonReviewed: false,
   enrolled: false,
   paid: false,
   methodLabel: "",
@@ -23,6 +25,7 @@ const emptySession: Session = {
 type SessionContextValue = {
   session: Session;
   signIn: (name: string) => void;
+  reviewLesson: () => void;
   signOut: () => void;
 };
 
@@ -36,6 +39,7 @@ function readSession(): Session {
     return {
       ...emptySession,
       name: typeof parsed.name === "string" ? parsed.name : "",
+      lessonReviewed: Boolean(parsed.lessonReviewed),
       enrolled: Boolean(parsed.enrolled),
       paid: Boolean(parsed.paid),
       methodLabel: typeof parsed.methodLabel === "string" ? parsed.methodLabel : "",
@@ -59,6 +63,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       session,
       signIn: (name) => {
         const next = { ...session, name: name.trim() || "Chef" };
+        setSession(next);
+        writeSession(next);
+      },
+      reviewLesson: () => {
+        const next = { ...session, lessonReviewed: true };
         setSession(next);
         writeSession(next);
       },
