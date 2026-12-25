@@ -23,9 +23,11 @@ export function useCoach() {
   const [streamingText, setStreamingText] = useState("");
   const [cameraActive, setCameraActive] = useState(false);
   const [speakReplies, setSpeakReplies] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const [runtimeNote, setRuntimeNote] = useState("Connect to check the coaching runtime.");
   const socketRef = useRef<WebSocket | null>(null);
   const speakRef = useRef(speakReplies);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const cameraStreamRef = useRef<MediaStream | null>(null);
   const transcriptRef = useRef<HTMLDivElement | null>(null);
@@ -104,7 +106,17 @@ export function useCoach() {
           addEntry("captain", text);
           if (speakRef.current && "speechSynthesis" in window) {
             window.speechSynthesis.cancel();
-            window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+            const utterance = new SpeechSynthesisUtterance(text);
+            utteranceRef.current = utterance;
+            const finish = () => {
+              if (utteranceRef.current === utterance) setSpeaking(false);
+            };
+            utterance.onstart = () => {
+              if (utteranceRef.current === utterance) setSpeaking(true);
+            };
+            utterance.onend = finish;
+            utterance.onerror = finish;
+            window.speechSynthesis.speak(utterance);
           }
         }
         setStreamingText("");
@@ -171,6 +183,7 @@ export function useCoach() {
     cameraActive,
     speakReplies,
     setSpeakReplies,
+    speaking,
     runtimeNote,
     videoRef,
     transcriptRef,
