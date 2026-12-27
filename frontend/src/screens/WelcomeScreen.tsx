@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
+import { Cap } from "../components/Cap";
 import { Icon, Sheet } from "../components/ui";
-import { media } from "../media";
 
 const links = [
   { to: "/cook", label: "Live cooking" },
@@ -30,14 +30,9 @@ export function WelcomeScreen() {
 
       <main className="flex flex-1 flex-col items-center px-6 pt-24 pb-8">
         <div className="relative mb-6 aspect-[3/4] w-full max-w-sm overflow-hidden rounded-2xl border border-white/5 bg-slate-900 shadow-2xl">
-          <div
-            className="h-full w-full bg-cover bg-center"
-            style={{ backgroundImage: `url('${media.welcomeChef}')` }}
-            role="img"
-            aria-label="Captain Culinary coaching a live kitchen"
-          />
+          <Cap view="hero" gesturing label="Captain Culinary, your robot chef coach" className="h-full w-full" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent" />
-          <div className="absolute top-4 left-4 flex animate-pulse items-center gap-2 rounded-full bg-red-500/90 px-3 py-1.5 shadow-lg">
+          <div className="absolute top-4 right-4 flex animate-pulse items-center gap-2 rounded-full bg-red-500/90 px-3 py-1.5 shadow-lg">
             <span className="size-2 rounded-full bg-white" />
             <span className="text-[10px] font-bold tracking-wider text-white uppercase">Live Feedback</span>
           </div>
@@ -46,9 +41,7 @@ export function WelcomeScreen() {
               <p className="text-xs text-white/90">How do I know the slices are thin enough?</p>
             </div>
             <div className="flex items-start gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-background-dark bg-primary">
-                <Icon name="smart_toy" className="text-[20px]" />
-              </div>
+              <Cap view="face" gesturing={false} className="size-10 shrink-0 rounded-full border-2 border-primary" />
               <div className="flex-1 rounded-2xl rounded-tl-sm border border-primary/20 bg-slate-800/95 p-3.5">
                 <div className="mb-1 flex items-center gap-2">
                   <span className="text-[10px] font-bold tracking-wide text-primary uppercase">Captain Culinary</span>

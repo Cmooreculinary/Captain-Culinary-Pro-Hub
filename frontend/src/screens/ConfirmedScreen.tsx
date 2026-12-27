@@ -1,5 +1,6 @@
 import { Link, Navigate } from "react-router-dom";
 
+import { Cap } from "../components/Cap";
 import { Icon } from "../components/ui";
 import { media } from "../media";
 import { useSession } from "../session";
@@ -19,7 +20,7 @@ export function ConfirmedScreen() {
       </div>
       <div className="flex flex-col items-center text-center">
         <div className="relative mb-4">
-          <img src={media.chefHat} alt="" className="size-32 rounded-full border-4 border-primary object-cover" />
+          <Cap view="face" gesturing className="size-32 rounded-full border-4 border-primary" />
           <Icon name="check_circle" filled className="absolute right-0 bottom-0 text-4xl text-primary" />
         </div>
         <h1 className="text-3xl font-extrabold">You&apos;re In, Chef!</h1>
