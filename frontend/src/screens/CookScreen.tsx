@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { Icon, Sheet } from "../components/ui";
 import { useCoach } from "../coach";
+import { findDishes } from "../content/dishes";
 import { media } from "../media";
 import { recipes, recipeSteps, steakSteps } from "../program";
 
@@ -15,9 +16,14 @@ function formatClock(total: number) {
 export function CookScreen() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const recipe = recipes.find((item) => item.id === params.get("recipe"));
+  const recipeId = params.get("recipe") ?? "";
+  const dish = findDishes([recipeId])[0];
+  // Older recipes without a written walkthrough open with the station setup only.
+  const recipe = dish ? undefined : recipes.find((item) => item.id === recipeId);
+  const title = dish?.title ?? recipe?.title;
+  const image = dish ? dish.image : (recipe?.image ?? media.steak);
   const coach = useCoach();
-  const steps = useMemo(() => (recipe ? recipeSteps(recipe.title) : steakSteps), [recipe]);
+  const steps = useMemo(() => dish?.steps ?? (recipe ? recipeSteps(recipe.title) : steakSteps), [dish, recipe]);
   const [stepIndex, setStepIndex] = useState(0);
   const [running, setRunning] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -43,10 +49,12 @@ export function CookScreen() {
 
   const ingredients = useMemo(
     () =>
-      recipe
+      dish
+        ? dish.ingredients
+        : recipe
         ? [`${recipe.title}`, recipe.time, recipe.level, "Tell Cap what you have on the board before you start."]
         : ["1 steak, patted dry", "Neutral oil, a thin coat", "Salt", "A stable pan", "Instant-read thermometer"],
-    [recipe],
+    [dish, recipe],
   );
 
   const showStep = (index: number) => {
@@ -111,8 +119,12 @@ export function CookScreen() {
         <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-[#262018] ring-1 ring-white/5">
           {coach.cameraActive ? (
             <video ref={coach.videoRef} className="h-full w-full object-cover" autoPlay muted playsInline />
+          ) : image ? (
+            <img src={image} alt="" className="h-full w-full object-cover" />
           ) : (
-            <img src={recipe?.image ?? media.steak} alt="" className="h-full w-full object-cover" />
+            <span className="flex h-full items-start justify-center pt-4 text-primary/60">
+              <Icon name="restaurant" className="text-5xl" />
+            </span>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
           {step.seconds && (
@@ -144,7 +156,7 @@ export function CookScreen() {
         </div>
 
         <div>
-          <h1 className="mb-1 text-lg font-bold text-primary">{recipe ? recipe.title : step.title}</h1>
+          <h1 className="mb-1 text-lg font-bold text-primary">{title ?? step.title}</h1>
           <h3 className="text-3xl leading-[1.1] font-bold tracking-tight">{step.action}</h3>
         </div>
 
@@ -223,6 +235,14 @@ export function CookScreen() {
               <li key={item} className="rounded-xl bg-white/5 px-3 py-2">{item}</li>
             ))}
           </ul>
+          {dish && (
+            <p className="mt-4 text-sm text-text-secondary">
+              {dish.allergens.length > 0
+                ? `Common allergens here: ${dish.allergens.join(", ")}.`
+                : "No common allergen is named in this list, but stock, spice blends and sauces can contain them."}{" "}
+              This list may not be complete. Check every label.
+            </p>
+          )}
         </Sheet>
       )}
       {sheet === "steps" && (

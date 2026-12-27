@@ -2,8 +2,17 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { discoverTabs, Icon, TabBar } from "../components/ui";
+import { classes } from "../content/classes";
+import { masters } from "../content/masters";
+import { regions } from "../content/regions";
 import { recipes } from "../program";
 import { useSession } from "../session";
+
+const kitchen = [
+  { to: "/catalog", icon: "school", title: "Classes", detail: `${classes.length} ready` },
+  { to: "/regions", icon: "public", title: "Regions", detail: `${regions.length} ready` },
+  { to: "/masters", icon: "menu_book", title: "Masters", detail: `${masters.length} ready` },
+];
 
 const filters = ["All", "Quick", "Dinner", "Asian"];
 
@@ -43,6 +52,16 @@ export function DiscoverScreen() {
           </span>
         </button>
       </header>
+
+      <nav className="mt-5 grid grid-cols-3 gap-3 px-5" aria-label="Your kitchen">
+        {kitchen.map((item) => (
+          <Link key={item.to} to={item.to} className="flex flex-col items-center rounded-2xl border border-white/5 bg-surface-dark px-2 py-4 text-center">
+            <Icon name={item.icon} className="text-3xl text-primary" />
+            <span className="mt-1 text-sm font-bold">{item.title}</span>
+            <span className="text-xs text-text-secondary">{item.detail}</span>
+          </Link>
+        ))}
+      </nav>
 
       <label className="mx-5 mt-5 flex items-center gap-2 rounded-full bg-white/5 px-4">
         <Icon name="search" className="text-text-secondary" />

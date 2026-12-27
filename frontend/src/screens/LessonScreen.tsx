@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
+import { Quiz } from "../components/Quiz";
 import { Icon } from "../components/ui";
 import { media } from "../media";
 import { lesson, quiz } from "../program";
@@ -12,29 +13,6 @@ export function LessonScreen() {
   const [tab, setTab] = useState<"Overview" | "Exercises" | "Discussion">("Overview");
   const [tasks, setTasks] = useState([false, false]);
   const [quizOpen, setQuizOpen] = useState(false);
-  const [question, setQuestion] = useState(0);
-  const [picked, setPicked] = useState<number | null>(null);
-  const [correct, setCorrect] = useState(0);
-  const [finished, setFinished] = useState(false);
-
-  const current = quiz[question];
-  const score = Math.round((correct / quiz.length) * 100);
-
-  const choose = (index: number) => {
-    if (picked !== null) return;
-    setPicked(index);
-    const nextCorrect = correct + (index === current.answer ? 1 : 0);
-    setCorrect(nextCorrect);
-    window.setTimeout(() => {
-      if (question + 1 >= quiz.length) {
-        setFinished(true);
-        if (nextCorrect / quiz.length >= 0.8) reviewLesson();
-      } else {
-        setQuestion((value) => value + 1);
-        setPicked(null);
-      }
-    }, 400);
-  };
 
   return (
     <div className="flex min-h-dvh flex-col pb-24">
@@ -101,7 +79,7 @@ export function LessonScreen() {
       <section className="mx-5 mt-6 rounded-3xl bg-surface-dark p-5">
         <h3 className="text-lg font-bold">Ready to prove your skills?</h3>
         <p className="mt-1 text-sm text-text-secondary">Finish the short check to mark this lesson reviewed.</p>
-        <button type="button" className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3 font-bold text-black" onClick={() => { setQuizOpen(true); setFinished(false); setQuestion(0); setPicked(null); setCorrect(0); }}>
+        <button type="button" className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3 font-bold text-black" onClick={() => setQuizOpen(true)}>
           <Icon name="play_circle" /> Start Theory Quiz
         </button>
         <p className="mt-2 text-center text-xs text-text-secondary">{quiz.length} questions · 80% to pass</p>
@@ -116,31 +94,7 @@ export function LessonScreen() {
         </Link>
       </div>
 
-      {quizOpen && (
-        <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/60" role="presentation">
-          <div role="dialog" aria-label="Theory quiz" className="w-full max-w-md rounded-t-3xl bg-[#2a2118] p-5">
-            {finished ? (
-              <>
-                <h2 className="text-2xl font-extrabold">{score >= 80 ? "Nice work, Chef." : "One more pass, Chef."}</h2>
-                <p className="mt-2 text-text-secondary">Score {score}%. {score >= 80 ? "Lesson reviewed." : "80% unlocks the review mark."}</p>
-                <button type="button" className="mt-4 w-full rounded-full bg-primary py-3 font-bold text-black" onClick={() => setQuizOpen(false)}>Close</button>
-              </>
-            ) : (
-              <>
-                <p className="text-xs font-bold text-primary">Question {question + 1} of {quiz.length}</p>
-                <h2 className="mt-2 text-xl font-bold">{current.prompt}</h2>
-                <div className="mt-4 flex flex-col gap-2">
-                  {current.options.map((option, index) => (
-                    <button key={option} type="button" className="rounded-2xl bg-white/5 px-4 py-3 text-left" onClick={() => choose(index)}>
-                      {option}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      {quizOpen && <Quiz questions={quiz} onPass={reviewLesson} onClose={() => setQuizOpen(false)} />}
     </div>
   );
 }

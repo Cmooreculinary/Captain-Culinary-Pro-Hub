@@ -17,7 +17,8 @@ Lead: Claude (Claude Code). Last updated: 2026-12-25.
 | Cloudflare config | Builds the app and serves every page | Yes |
 | **Terms / Privacy** | 3-line placeholders | **No** |
 | Coach URL | Set by `VITE_COACH_WS_URL`; shows "not switched on" until then | Yes |
-| **Paid program content** | 1 written lesson, 1 steak walkthrough, 6 of 16 weeks listed by title only; the lesson "video" is a photo | **No — owner decides what is sold** |
+| **Paid program content** | Ready: 20 classes with quizzes, 6 regions, 3 historical masters and 15 full recipe walkthroughs. Class topics come from the owner's curriculum spec and the Captain Culinary Kids lessons; class text and recipes were drafted by AI and have not been test-cooked. Text only, no video. The 16-week schedule is still titles only | **No — owner decides what is sold** |
+| Famous chefs | Escoffier, Carême and Apicius, facts sourced in the app. Julia Child and living chefs are held until there is written permission | Yes |
 | Made-up progress | Removed. Progress now comes only from the lesson quiz, saved in the browser | Yes |
 | Sales claims | Removed: crossed-out $499, 30+ languages, certificate, graduation gift, 14-day cancel window, "Chef Marcus". Each can return once the owner confirms it | Yes |
 | Open PRs | 1 Dependabot (fastapi #47) | Copilot |

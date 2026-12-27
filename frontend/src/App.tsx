@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router-dom";
 
 import { SessionProvider } from "./session";
 import { CatalogScreen } from "./screens/CatalogScreen";
+import { ClassScreen } from "./screens/ClassScreen";
 import { ConfirmedScreen } from "./screens/ConfirmedScreen";
 import { CookScreen } from "./screens/CookScreen";
 import { DiscoverScreen } from "./screens/DiscoverScreen";
@@ -10,11 +11,13 @@ import { JourneyScreen } from "./screens/JourneyScreen";
 import { LegalScreen } from "./screens/LegalScreen";
 import { LessonScreen } from "./screens/LessonScreen";
 import { LoginScreen } from "./screens/LoginScreen";
+import { MasterScreen, MastersScreen } from "./screens/MastersScreen";
 import { PantryScreen } from "./screens/PantryScreen";
 import { PathScreen } from "./screens/PathScreen";
 import { PaymentScreen } from "./screens/PaymentScreen";
 import { ProgramScreen } from "./screens/ProgramScreen";
 import { ReceiptScreen } from "./screens/ReceiptScreen";
+import { RegionScreen, RegionsScreen } from "./screens/RegionsScreen";
 import { WelcomeScreen } from "./screens/WelcomeScreen";
 
 export default function App() {
@@ -35,6 +38,11 @@ export default function App() {
             <Route path="/receipt" element={<ReceiptScreen />} />
             <Route path="/confirmed" element={<ConfirmedScreen />} />
             <Route path="/catalog" element={<CatalogScreen />} />
+            <Route path="/class/:id" element={<ClassScreen />} />
+            <Route path="/regions" element={<RegionsScreen />} />
+            <Route path="/regions/:id" element={<RegionScreen />} />
+            <Route path="/masters" element={<MastersScreen />} />
+            <Route path="/masters/:id" element={<MasterScreen />} />
             <Route path="/lesson" element={<LessonScreen />} />
             <Route path="/journey" element={<JourneyScreen />} />
             <Route path="/terms" element={<LegalScreen kind="terms" />} />
