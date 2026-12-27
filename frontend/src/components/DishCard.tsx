@@ -18,6 +18,7 @@ export function DishCard({ dish }: { dish: Dish }) {
         <span className="block text-xs text-text-secondary">
           {dish.minutes} min · {dish.level} · Serves {dish.serves}
         </span>
+        {!dish.chefTested && <span className="mt-1 block text-xs text-amber-200">Not chef-tested yet</span>}
         <span className="mt-1 block text-sm font-bold text-primary">Cook it, step by step</span>
       </span>
       <Icon name="chevron_right" className="text-text-secondary" />

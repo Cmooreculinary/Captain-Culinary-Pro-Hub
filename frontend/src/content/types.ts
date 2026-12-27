@@ -44,6 +44,8 @@ export type Dish = {
   /** Common allergens in the listed ingredients. Never a claim that the rest is free of them. */
   allergens: string[];
   steps: Step[];
+  /** Set to true only after a chef has cooked this recipe as written. Until then the app shows a label. */
+  chefTested?: boolean;
 };
 
 export type Region = {
