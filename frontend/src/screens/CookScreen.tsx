@@ -158,6 +158,7 @@ export function CookScreen() {
 
         <div>
           <h1 className="mb-1 text-lg font-bold text-primary">{title ?? step.title}</h1>
+          {dish && !dish.chefTested && <p className="mb-1 text-sm text-amber-200">Not chef-tested yet</p>}
           <h3 className="text-3xl leading-[1.1] font-bold tracking-tight">{step.action}</h3>
         </div>
 
