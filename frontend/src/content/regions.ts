@@ -17,7 +17,7 @@ export const regions: Region[] = [
     title: "Italian",
     icon: "dinner_dining",
     tagline: "Few ingredients, handled with care",
-    about: "Italian cooking changes from region to region. These two dishes come from two cities: carbonara from Rome and saffron risotto from Milan. Both ask for good ingredients and close attention.",
+    about: "Italian cooking changes from region to region. Carbonara is closely associated with Rome and saffron risotto with Milan. Both ask for good ingredients and close attention.",
     pantry: ["Dried pasta", "Arborio or carnaroli rice", "Pecorino romano", "Parmigiano-Reggiano", "Olive oil", "Cured pork"],
     techniques: ["Building a sauce with pasta water", "Toasting rice", "Adding stock a ladle at a time"],
     dishIds: ["carbonara", "risotto"],

@@ -81,14 +81,26 @@ export const steakSteps: Step[] = [
     insight: "We start with the station. One check, then we move.",
   },
   {
-    title: "Hands and towel",
-    action: "Wash your hands, then set a dry towel by the board.",
+    title: "Wash your hands",
+    action: "Wash your hands with soap for at least 20 seconds.",
     detail: "Tell me when that is done.",
     insight: "Dry hands hold a pan. Wet hands slip.",
   },
   {
+    title: "Check the pan",
+    action: "Check that the pan is stable.",
+    detail: "Tell me when it sits level and the burner is off.",
+    insight: "Set up before heating the pan.",
+  },
+  {
+    title: "Oil the pan",
+    action: "Add a thin coat of oil.",
+    detail: "Tell me when the bottom is coated.",
+    insight: "A thin film helps the steak brown.",
+  },
+  {
     title: "Heat the pan",
-    action: "Set the pan on medium-high and add a thin coat of oil.",
+    action: "Set the burner to medium-high.",
     detail: "Leave it there. Tell me what the oil looks like.",
     insight: "Look for a shimmer across the oil. Tell me when you see it.",
   },
@@ -127,14 +139,14 @@ export const steakSteps: Step[] = [
   {
     title: "Temperature check",
     action: "Take the temperature in the center and read it to me.",
-    detail: "Do not guess from color alone.",
+    detail: "For a whole beef steak, check for at least 145°F before taking it off the heat. Below that, keep cooking and check again.",
     insight: "Your thermometer is the check. Tell me the number.",
   },
   {
     title: "Rest the steak",
-    action: "Move the steak to a warm plate.",
+    action: "Move the steak to a clean plate only once it reaches 145°F.",
     detail: "Tell me when it is off the heat.",
-    insight: "Rest comes next. We do not slice yet.",
+    insight: "Rest at least 3 minutes before slicing. Our timer gives it five.",
   },
   {
     title: "Rest timer",
@@ -158,7 +170,7 @@ export function recipeSteps(title: string): Step[] {
     {
       title: "Call the board",
       action: `Tell Cap what you have for the ${title}.`,
-      detail: "Live coaching picks up from here, one action at a time.",
+      detail: "This preview ends at setup. Live help requires a connected coach.",
       insight: "Start with one ingredient, Chef. What is on the board?",
     },
   ];

@@ -282,7 +282,7 @@ export const classes: CookingClass[] = [
     sections: [
       {
         heading: "Practice class and clean hands",
-        body: "This class is practice. It is not a food handler certificate, so ask your local health department or employer what you need. Start with your hands. Wash with soap for 20 seconds total and dry with a clean or single-use towel. Wash before you cook and after touching raw meat, poultry, fish or eggs. Do not wash raw poultry or meat, because splashes spread germs around your sink.",
+        body: "This class is practice. It is not a food handler certificate, so ask your local health department or employer what you need. Start with your hands. Scrub with soap for at least 20 seconds and dry with a clean or single-use towel. Wash before you cook and after touching raw meat, poultry, fish or eggs. Do not wash raw poultry or meat, because splashes spread germs around your sink.",
       },
       {
         heading: "Time and temperature at home",
@@ -294,7 +294,7 @@ export const classes: CookingClass[] = [
       },
       {
         heading: "Professional holding and cooling",
-        body: "Professional kitchens follow the FDA Food Code. Cold food is held at 41°F or below and hot food at 135°F or above. Cooked food cools from 135°F to 70°F within 2 hours, then down to 41°F, all within 6 hours total. Write down times and readings as you go. Local code can differ, so check the rules where you work, Chef.",
+        body: "The FDA Food Code is a model for local rules. In general, cold food requiring temperature control is held at 41°F or below and hot food at 135°F or above. Cooked food cools from 135°F to 70°F within 2 hours, then down to 41°F, all within 6 hours total. Write down times and readings as you go. Local code can differ, so check the rules where you work, Chef.",
       },
       {
         heading: "Stop raw from reaching ready food",
@@ -354,7 +354,7 @@ export const classes: CookingClass[] = [
       },
       {
         heading: "The three-compartment sink",
-        body: "Scrape the food off first. Then wash in the first compartment with soapy water at least 110°F. Rinse in the second. Sanitize in the third, keeping items in for the contact time on the product label. Then let everything air dry on a clean rack. Do not towel dry, because a cloth can put germs right back on.",
+        body: "Scrape the food off first. Then wash in the first compartment with soapy water at least 110°F or at the temperature on the detergent label. Rinse in the second. Sanitize in the third, keeping items in for the contact time on the product label. Then let everything air dry on a clean rack. Do not towel dry, because a cloth can put germs right back on.",
       },
       {
         heading: "Mix sanitizer by the label",
@@ -378,10 +378,10 @@ export const classes: CookingClass[] = [
         why: "Sanitizer works on clean surfaces, and air drying keeps them that way.",
       },
       {
-        prompt: "How warm should the wash water be?",
+        prompt: "If the detergent label gives no temperature, how warm should the wash water be?",
         options: ["At least 110°F", "Cold", "Exactly 70°F"],
         answer: 0,
-        why: "Wash water at least 110°F helps lift grease.",
+        why: "Use at least 110°F or the temperature on the detergent label.",
       },
       {
         prompt: "How do you know your sanitizer strength is right?",
@@ -1006,7 +1006,7 @@ export const classes: CookingClass[] = [
       },
       {
         heading: "Treat leftovers with care",
-        body: "Cooked rice can carry spores that survive cooking. Left warm, they can make a toxin that reheating does not destroy. Do not leave cooked rice at room temperature for more than 2 hours. Spread it in a shallow pan so it cools faster, then refrigerate it. When you are unsure how long it sat out, throw it out.",
+        body: "Cooked rice can carry spores that survive cooking. Left warm, they can make a toxin that reheating does not destroy. Do not leave cooked rice at room temperature for more than 2 hours, or 1 hour above 90°F. Spread it in a shallow pan so it cools faster, then refrigerate it. When you are unsure how long it sat out, throw it out.",
       },
     ],
     practice: [
@@ -1034,10 +1034,10 @@ export const classes: CookingClass[] = [
         why: "Less loose starch helps the grains stay separate.",
       },
       {
-        prompt: "How long can cooked rice sit at room temperature?",
+        prompt: "At 70°F, how long can cooked rice sit out?",
         options: ["Overnight", "No more than 2 hours", "Up to 6 hours"],
         answer: 1,
-        why: "After 2 hours the risk of toxin from surviving spores goes up.",
+        why: "Refrigerate promptly. Above 90°F the limit drops to 1 hour.",
       },
       {
         prompt: "Rice sat out all night. Does reheating fix it?",

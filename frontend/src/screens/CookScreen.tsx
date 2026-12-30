@@ -53,7 +53,7 @@ export function CookScreen() {
       dish
         ? dish.ingredients
         : recipe
-        ? [`${recipe.title}`, recipe.time, recipe.level, "Tell Cap what you have on the board before you start."]
+        ? [`${recipe.title}`, recipe.time, recipe.level, "Setup only. This preview has no written recipe."]
         : ["1 steak, patted dry", "Neutral oil, a thin coat", "Salt", "A stable pan", "Instant-read thermometer"],
     [dish, recipe],
   );

@@ -45,11 +45,7 @@ function readSession(): Session {
       name: typeof parsed.name === "string" ? parsed.name : "",
       lessonReviewed: Boolean(parsed.lessonReviewed),
       classesPassed: Array.isArray(parsed.classesPassed) ? parsed.classesPassed.filter((id) => typeof id === "string") : [],
-      enrolled: Boolean(parsed.enrolled),
-      paid: Boolean(parsed.paid),
-      methodLabel: typeof parsed.methodLabel === "string" ? parsed.methodLabel : "",
-      receiptId: typeof parsed.receiptId === "string" ? parsed.receiptId : "",
-      paidAt: typeof parsed.paidAt === "string" ? parsed.paidAt : "",
+      // Legacy demo receipts are not evidence of payment or enrollment.
     };
   } catch {
     return emptySession;
