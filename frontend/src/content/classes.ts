@@ -290,7 +290,7 @@ export const classes: CookingClass[] = [
       },
       {
         heading: "Cooking temperatures",
-        body: "Your thermometer reading decides, not color. Poultry, including ground: 165°F. Ground beef and pork: 160°F. Whole cuts of beef, pork, veal and lamb: 145°F with a 3 minute rest. Fish: 145°F, or opaque flesh that separates easily with a fork. Egg dishes: 160°F. Leftovers and casseroles: 165°F. Cook clams and mussels until they open, and throw out any that stay shut.",
+        body: "Your thermometer reading decides, not color. Poultry, including ground: 165°F. Ground beef, pork, veal and lamb: 160°F. Whole cuts of beef, pork, veal and lamb: 145°F with a 3 minute rest. Fish: 145°F, or opaque flesh that separates easily with a fork. Egg dishes: 160°F. Leftovers and casseroles: 165°F. Cook clams and mussels until they open, and throw out any that stay shut.",
       },
       {
         heading: "Professional holding and cooling",
@@ -994,7 +994,7 @@ export const classes: CookingClass[] = [
       },
       {
         heading: "Know your grain",
-        body: "Basmati from India is very long and fragrant. Jasmine from Thailand is also fragrant, but softer and a little sticky. Japanese sushi rice is a sticky short grain. Italian arborio is oval and sticky, which suits risotto. Spanish bomba goes into paella and stays less sticky than most short grains.",
+        body: "Basmati from India and Pakistan is very long and fragrant. Jasmine from Thailand is also fragrant, but softer and a little sticky. Japanese sushi rice is a sticky short grain. Italian arborio is oval and sticky, which suits risotto. Spanish bomba goes into paella and stays less sticky than most short grains.",
       },
       {
         heading: "Why some rice sticks",

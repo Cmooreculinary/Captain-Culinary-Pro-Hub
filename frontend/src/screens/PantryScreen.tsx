@@ -1,7 +1,7 @@
 import { discoverTabs, Icon, TabBar } from "../components/ui";
 
 const items = [
-  { name: "Steak", note: "1, for the live sear", icon: "restaurant" },
+  { name: "Steak", note: "1, for the sear", icon: "restaurant" },
   { name: "Neutral oil", note: "A thin coat in the pan", icon: "water_drop" },
   { name: "Kosher salt", note: "Season just before the sear", icon: "grain" },
   { name: "Thermometer", note: "Your doneness check", icon: "device_thermostat" },

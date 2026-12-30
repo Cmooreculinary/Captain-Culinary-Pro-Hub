@@ -22,6 +22,9 @@ jobs:
         run: npm ci
       - name: Type-check and build
         run: npm run build
+      - name: Run tests
+        run: npm test
+        timeout-minutes: 10
 
   command-sdk:
     runs-on: ubuntu-latest
