@@ -12,7 +12,7 @@ from app.agent import (
     OllamaAgentRuntime,
     create_agent_runtime,
 )
-from app.config import PROTOTYPE_SYSTEM_PROMPT, Settings
+from app.config import COACH_SYSTEM_PROMPT, Settings
 
 
 def settings(**overrides) -> Settings:
@@ -92,7 +92,7 @@ async def test_streams_text_with_unchanged_system_prompt():
 
     assert chunks == ["Confirm your station ", "is clear."]
     assert client.stream_kwargs["model"] == "claude-fable-5-1"
-    assert client.stream_kwargs["system"] == PROTOTYPE_SYSTEM_PROMPT
+    assert client.stream_kwargs["system"] == COACH_SYSTEM_PROMPT
     assert client.stream_kwargs["messages"] == [
         {"role": "user", "content": "Start the egg test"}
     ]

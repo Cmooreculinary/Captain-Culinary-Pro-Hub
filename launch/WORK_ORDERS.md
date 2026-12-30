@@ -1,16 +1,17 @@
 # Work orders
 
-Bigger jobs found by the 2026-12-30 safety check. Nothing here is built. Each one needs a "go" first.
+Bigger jobs found by the 2026-12-30 safety check. Except for item 1, nothing here is built. Each one needs a "go" first.
 
-1. **Make Cap's safety rules hold (first).** The coach's standing instructions cover the egg test. They do not say
-   what to do about allergies, "is it done?", food left out, or a grease fire. The offline model `qwen3:1.7b` was
-   asked 10 such questions, twice each. It said chicken at 150°F was safe to serve because it was white, said it saw no
-   nuts, and suggested water for a grease fire. A trial with stronger instructions fixed some answers and not
-   others, so wording alone is not enough.
-   Build: fixed, tested answers for those questions that never go to a model; stronger instructions; and the same
-   10 questions asked of every model before customers use it.
-   Done when: every answer is safe, for each model we offer. The owner approves the wording, because the safety rules
-   are fixed.
+1. **Make Cap's safety rules hold. Built 2026-12-30; two things left.** Dangerous questions about fires, allergic
+   reactions, allergies, "is it done?", food left out and the camera now get fixed answers from
+   `backend/app/safety.py`, without asking a model. Every model has stronger instructions, and its replies are checked
+   a sentence at a time and cut off before an unsafe one.
+   It is not perfect. On questions nobody had tuned it for, 147 of 165 got the fixed answer, and the reply check
+   caught 33 of 50 unsafe sentences. Those misses were then fixed, but new wording will find new ones. It reads
+   English only.
+   Left: the owner approves the wording, and `backend/scripts/ask_safety_questions.py` is run on every model before
+   customers use it. A burn, a cut or a gas smell has no fixed answer yet.
+   Done when: every answer is safe, for each model we offer.
 2. **Sign-in on the website.** The server checks a sign-in. The website does not send one. Also check again during a
    long session, since a sign-in is checked only when the session starts.
 3. **Usage counts that survive a restart.** Limits are held in memory. Keep them in a small store, and set a monthly

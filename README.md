@@ -27,7 +27,9 @@ active provider and model. Both providers implement the same
 loop never knows or cares which brain is plugged in.
 
 **The offline model is for local testing, not for customers.** In a safety test on 2026-12-30 the default,
-`qwen3:1.7b`, gave unsafe answers about doneness, allergies and a grease fire. See `launch/WORK_ORDERS.md`.
+`qwen3:1.7b`, gave unsafe answers about doneness, allergies and a grease fire. Fixed answers in
+`backend/app/safety.py` now cover those questions for every model, but this model still coaches badly on the rest.
+Before customers use any model, run `python scripts/ask_safety_questions.py` in `backend/` and read the answers.
 
 ## Usage limits
 

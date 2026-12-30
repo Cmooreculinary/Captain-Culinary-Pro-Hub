@@ -40,6 +40,8 @@ class CoachSession:
     latest_camera_frame: CameraFrameMetadata | None = None
     response_task: asyncio.Task[None] | None = None
     generation: int = 0
+    # The topic of the fixed safety answer Cap gave last, or None after a model's reply.
+    safety_topic: str | None = None
 
     async def interrupt(self) -> bool:
         self.generation += 1

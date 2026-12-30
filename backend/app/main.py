@@ -15,6 +15,7 @@ from .auth import AuthError, TokenVerifier, create_token_verifier
 from .command import CommandManifest, build_command_manifest
 from .config import Settings
 from .contracts import AgentRuntimeAdapter
+from .safety import SafetyAnswer, guard_reply, safety_answer
 from .session import CameraFrameMetadata, CoachSession, trim_history
 from .usage import UsageGuard
 
@@ -166,7 +167,7 @@ def create_app(
             chunks: list[str] = []
             await send({"type": "assistant-start", "generation": generation})
             try:
-                async for chunk in runtime.stream_reply(tuple(session.history)):
+                async for chunk in guard_reply(runtime.stream_reply(tuple(session.history))):
                     if generation != session.generation:
                         return
                     chunks.append(chunk)
@@ -190,6 +191,19 @@ def create_app(
                             "message": "The coaching response failed unexpectedly",
                         }
                     )
+
+        async def send_safety_answer(text: str, answer: SafetyAnswer) -> None:
+            """Give the fixed answer. It stops any reply still running, costs nothing and has no daily limit."""
+            await session.interrupt()
+            session.generation += 1
+            session.safety_topic = answer.topic
+            session.history.append({"role": "user", "content": text})
+            session.history.append({"role": "assistant", "content": answer.text})
+            trim_history(session.history)
+            generation = session.generation
+            await send({"type": "assistant-start", "generation": generation})
+            await send({"type": "text-delta", "text": answer.text, "generation": generation})
+            await send({"type": "assistant-complete", "text": answer.text, "generation": generation})
 
         async def run_reply(text: str, generation: int) -> None:
             try:
@@ -271,6 +285,9 @@ def create_app(
                     if len(text) > 4000:
                         await send({"type": "error", "code": "input-too-long", "message": "Text input exceeds 4000 characters"})
                         continue
+                    if answer := safety_answer(text, session.safety_topic):
+                        await send_safety_answer(text, answer)
+                        continue
                     if session.response_task is not None and not session.response_task.done():
                         await send(
                             {
@@ -289,6 +306,7 @@ def create_app(
                             }
                         )
                         continue
+                    session.safety_topic = None
                     session.generation += 1
                     session.response_task = asyncio.create_task(run_reply(text, session.generation))
                     continue

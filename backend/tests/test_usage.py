@@ -39,7 +39,7 @@ class SlowAgent:
     async def stream_reply(self, messages: Sequence[ChatMessage]) -> AsyncIterator[str]:
         self.calls += 1
         try:
-            yield "Confirm your station "
+            yield "Confirm your station. "
             await asyncio.Event().wait()
         finally:
             self.cancelled.set()
