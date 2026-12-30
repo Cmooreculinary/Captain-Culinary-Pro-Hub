@@ -5,7 +5,7 @@ import { media } from "../media";
 import { checkoutUrl, curriculum, PRICE } from "../program";
 
 const reasons = [
-  ["psychology", "AI Chef Feedback", "Cap corrects one technique at a time, from what you tell him."],
+  ["psychology", "Planned AI feedback", "Coaching will require a connected coach."],
   ["front_hand", "Safety First", "Clear station and washed hands before the heat goes on."],
 ];
 
@@ -33,7 +33,7 @@ export function ProgramScreen() {
             Master the Art <br /> of <span className="text-primary">Cooking</span>
           </h1>
           <p className="mt-2 max-w-md text-lg font-light text-gray-300">
-            A 16-week cooking program, coached by Captain Culinary.
+            Planned 16-week program. Preview the outline below.
           </p>
         </div>
       </div>

@@ -5,8 +5,8 @@ import { media } from "../media";
 import { checkoutUrl, PRICE } from "../program";
 
 const perks = [
-  ["restaurant", "All 16 weeks of the program"],
-  ["model_training", "Live coaching, one action at a time"],
+  ["restaurant", "Planned 16-week outline"],
+  ["model_training", "Planned live coaching"],
 ];
 
 export function EnrollScreen() {
@@ -30,11 +30,11 @@ export function EnrollScreen() {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-bold tracking-widest text-primary uppercase">{checkoutUrl ? "One-time payment" : "Planned price"}</p>
-              <h3 className="text-lg font-bold">Full Program</h3>
+              <h3 className="text-lg font-bold">Program preview</h3>
             </div>
             <p className="text-3xl font-extrabold">{PRICE}</p>
           </div>
-          <p className="mt-1 text-sm text-text-secondary">You pay on a secure checkout page; this app never sees your card number.</p>
+          <p className="mt-1 text-sm text-text-secondary">{checkoutUrl ? "Payment takes place on a separate page." : "Enrollment is closed. No payment is being taken."}</p>
           <ul className="mt-4 flex flex-col gap-3">
             {perks.map(([icon, label]) => (
               <li key={label} className="flex items-center gap-3 text-sm">
@@ -45,7 +45,7 @@ export function EnrollScreen() {
         </div>
 
         <div className="mt-4 flex gap-4 text-xs text-text-secondary">
-          <span className="inline-flex items-center gap-1"><Icon name="lock" className="text-sm" /> Secure checkout</span>
+          <span className="inline-flex items-center gap-1"><Icon name="lock" className="text-sm" /> {checkoutUrl ? "External checkout" : "Checkout unavailable"}</span>
         </div>
         <p className="mt-4 text-xs leading-relaxed text-text-secondary">
           By proceeding, you agree to our <Link className="underline" to="/terms">Terms of Service</Link> and{" "}

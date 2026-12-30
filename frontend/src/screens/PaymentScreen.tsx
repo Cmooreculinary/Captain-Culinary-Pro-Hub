@@ -41,8 +41,7 @@ export function PaymentScreen() {
 
         <p className="mt-6 flex items-start gap-2 text-sm text-text-secondary">
           <Icon name="lock" className="text-base" />
-          You pay on a secure checkout page run by our payment provider. Card, Apple Pay, and Google Pay are handled
-          there. This app never sees your card number.
+          {checkoutUrl ? "Check the payment options on the external checkout page." : "Enrollment is closed. No payment is being taken."}
         </p>
         {note && <p className="mt-3 text-sm text-primary">{note}</p>}
         <button
@@ -50,7 +49,7 @@ export function PaymentScreen() {
           onClick={goToCheckout}
           className="mt-5 flex w-full items-center justify-between rounded-full bg-primary px-6 py-4 font-bold text-black"
         >
-          <span>Continue to Secure Checkout</span>
+          <span>{checkoutUrl ? "Continue to checkout" : "Checkout unavailable"}</span>
           <span>{PRICE}.00</span>
         </button>
         <p className="py-6 text-center text-xs text-text-secondary">
