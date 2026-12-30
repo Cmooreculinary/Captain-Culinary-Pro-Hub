@@ -1,5 +1,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
+import { coachEndpoint } from "./coachEndpoint";
+
 export type ConnectionState = "offline" | "connecting" | "ready" | "error";
 export type TranscriptEntry = { id: string; role: "chef" | "captain" | "system"; text: string };
 
@@ -12,9 +14,8 @@ type ServerEvent = {
   model?: string;
 };
 
-// Production builds must set VITE_COACH_WS_URL; only dev falls back to localhost.
-const endpoint: string =
-  import.meta.env.VITE_COACH_WS_URL?.trim() || (import.meta.env.DEV ? "ws://localhost:8000/ws/coach" : "");
+const endpoint: string = coachEndpoint(import.meta.env.VITE_COACH_WS_URL, import.meta.env.DEV);
+export const coachSwitchedOn = Boolean(endpoint);
 
 export function useCoach() {
   const [connection, setConnection] = useState<ConnectionState>("offline");

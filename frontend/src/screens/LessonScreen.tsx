@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
+import { coachSwitchedOn } from "../coach";
 import { Quiz } from "../components/Quiz";
 import { Icon } from "../components/ui";
 import { media } from "../media";
 import { lesson, quiz } from "../program";
 import { useSession } from "../session";
+import { lessonTalk } from "../welcomeWords";
+
+const talk = lessonTalk(coachSwitchedOn);
 
 export function LessonScreen() {
   const navigate = useNavigate();
@@ -71,8 +75,8 @@ export function LessonScreen() {
       )}
       {tab === "Discussion" && (
         <section className="px-5 pt-5 text-sm text-text-secondary">
-          <p>Ask Cap on the live session. He answers from what you report, one action at a time.</p>
-          <Link to="/cook" className="mt-3 inline-block font-bold text-primary">Open live cooking</Link>
+          <p>{talk.text}</p>
+          <Link to="/cook" className="mt-3 inline-block font-bold text-primary">{talk.link}</Link>
         </section>
       )}
 

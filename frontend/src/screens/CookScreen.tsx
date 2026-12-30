@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { Cap } from "../components/Cap";
 import { Icon, Sheet } from "../components/ui";
+import { closeTo } from "../closeTo";
 import { useCoach } from "../coach";
 import { findDishes } from "../content/dishes";
+import { liveLine } from "../cookLine";
 import { media } from "../media";
 import { recipes, recipeSteps, steakSteps } from "../program";
 
@@ -16,16 +18,18 @@ function formatClock(total: number) {
 
 export function CookScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [params] = useSearchParams();
   const recipeId = params.get("recipe") ?? "";
   const dish = findDishes([recipeId])[0];
-  // Older recipes without a written walkthrough open with the station setup only.
+  // Recipes without a written walkthrough open with one line that says so.
   const recipe = dish ? undefined : recipes.find((item) => item.id === recipeId);
   const title = dish?.title ?? recipe?.title;
   const image = dish ? dish.image : (recipe?.image ?? media.steak);
   const coach = useCoach();
   const steps = useMemo(() => dish?.steps ?? (recipe ? recipeSteps(recipe.title) : steakSteps), [dish, recipe]);
   const [stepIndex, setStepIndex] = useState(0);
+  const [entriesAtStep, setEntriesAtStep] = useState(0);
   const [running, setRunning] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [sheet, setSheet] = useState<"more" | "ingredients" | "steps" | null>(null);
@@ -45,21 +49,21 @@ export function CookScreen() {
   }, [running]);
 
   const step = steps[stepIndex] ?? steps[0];
-  const latestCoachLine = [...coach.entries].reverse().find((entry) => entry.role === "captain" || entry.role === "system");
-  const liveText = coach.streamingText || latestCoachLine?.text;
+  const liveText = liveLine(coach.entries, entriesAtStep, coach.streamingText);
 
   const ingredients = useMemo(
     () =>
       dish
         ? dish.ingredients
         : recipe
-        ? [`${recipe.title}`, recipe.time, recipe.level, "Tell Cap what you have on the board before you start."]
+        ? [`${recipe.title}`, recipe.time, recipe.level, "The ingredient list is not written yet."]
         : ["1 steak, patted dry", "Neutral oil, a thin coat", "Salt", "A stable pan", "Instant-read thermometer"],
     [dish, recipe],
   );
 
   const showStep = (index: number) => {
     setStepIndex(index);
+    setEntriesAtStep(coach.entries.length);
     setSeconds(steps[index]?.seconds ?? 0);
     setRunning(false);
   };
@@ -95,7 +99,7 @@ export function CookScreen() {
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden">
       <header className="flex items-center justify-between px-4 pt-4 pb-2">
-        <button type="button" className="flex size-10 items-center justify-center rounded-full bg-white/5" aria-label="Close session" onClick={() => navigate(-1)}>
+        <button type="button" className="flex size-10 items-center justify-center rounded-full bg-white/5" aria-label="Close session" onClick={() => { const to = closeTo(location.key); if (to === -1) navigate(-1); else navigate(to, { replace: true }); }}>
           <Icon name="close" />
         </button>
         <div className="flex flex-col items-center gap-1.5">
@@ -253,7 +257,7 @@ export function CookScreen() {
         <Sheet title="Full steps" onClose={() => setSheet(null)}>
           <ol className="flex flex-col gap-3">
             {steps.map((item, index) => (
-              <li key={item.action}>
+              <li key={`${index}-${item.action}`}>
                 <button type="button" className="w-full text-left" onClick={() => { showStep(index); setSheet(null); }}>
                   <span className="text-xs font-bold text-primary">Step {index + 1}</span>
                   <p className="font-semibold">{item.action}</p>

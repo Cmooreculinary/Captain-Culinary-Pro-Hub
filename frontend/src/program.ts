@@ -81,10 +81,11 @@ export const steakSteps: Step[] = [
     insight: "We start with the station. One check, then we move.",
   },
   {
-    title: "Hands and towel",
-    action: "Wash your hands, then set a dry towel by the board.",
-    detail: "Tell me when that is done.",
-    insight: "Dry hands hold a pan. Wet hands slip.",
+    title: "Wash your hands",
+    action: "Wash your hands with soap for 20 seconds.",
+    detail: "Tell me when they are clean and dry.",
+    insight: "Clean hands come before any food.",
+    seconds: 20,
   },
   {
     title: "Heat the pan",
@@ -97,6 +98,13 @@ export const steakSteps: Step[] = [
     action: "Place the steak in the hot pan.",
     detail: "Lay it away from you so the oil does not splash. Then stop.",
     insight: "Wait for the oil to shimmer before the meat goes in. That is how you build a crust.",
+  },
+  {
+    title: "Wash again",
+    action: "Wash your hands with soap for 20 seconds.",
+    detail: "Tell me when they are clean and dry.",
+    insight: "You handled raw steak. Clean hands before the next task.",
+    seconds: 20,
   },
   {
     title: "Hands off",
@@ -127,12 +135,12 @@ export const steakSteps: Step[] = [
   {
     title: "Temperature check",
     action: "Take the temperature in the center and read it to me.",
-    detail: "Do not guess from color alone.",
-    insight: "Your thermometer is the check. Tell me the number.",
+    detail: "We are looking for at least 145°F. If it reads lower, keep cooking. Tell me the next reading.",
+    insight: "Your thermometer decides, not the color. Tell me the number.",
   },
   {
     title: "Rest the steak",
-    action: "Move the steak to a warm plate.",
+    action: "Move the steak to a clean, warm plate.",
     detail: "Tell me when it is off the heat.",
     insight: "Rest comes next. We do not slice yet.",
   },
@@ -151,15 +159,14 @@ export const steakSteps: Step[] = [
   },
 ];
 
-/** Recipes have no written walkthrough. Set the station, then live coaching takes over. */
+/** Recipes with no written walkthrough yet. Say so plainly; never send a cook into a recipe that is not written. */
 export function recipeSteps(title: string): Step[] {
   return [
-    ...steakSteps.slice(0, 2),
     {
-      title: "Call the board",
-      action: `Tell Cap what you have for the ${title}.`,
-      detail: "Live coaching picks up from here, one action at a time.",
-      insight: "Start with one ingredient, Chef. What is on the board?",
+      title: "No written steps",
+      action: `The ${title} has no written steps, Chef.`,
+      detail: "Go back and pick a recipe with full steps.",
+      insight: "We cook from written steps, Chef. Pick one that has them.",
     },
   ];
 }

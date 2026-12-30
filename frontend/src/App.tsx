@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 import { SessionProvider } from "./session";
 import { CatalogScreen } from "./screens/CatalogScreen";
@@ -47,6 +47,7 @@ export default function App() {
             <Route path="/journey" element={<JourneyScreen />} />
             <Route path="/terms" element={<LegalScreen kind="terms" />} />
             <Route path="/privacy" element={<LegalScreen kind="privacy" />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>
       </div>

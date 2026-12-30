@@ -60,7 +60,7 @@ async def _authenticate(websocket: WebSocket, verifier: TokenVerifier) -> None:
         event = await asyncio.wait_for(websocket.receive_json(), AUTH_TIMEOUT_SECONDS)
     except TimeoutError as exc:
         raise AuthError("No sign-in token arrived in time") from exc
-    except (ValueError, KeyError) as exc:
+    except (ValueError, KeyError, TypeError, RecursionError) as exc:
         raise AuthError("The first message must be a sign-in token") from exc
     if not isinstance(event, dict) or event.get("type") != "auth" or not isinstance(event.get("token"), str):
         raise AuthError("The first message must be a sign-in token")
@@ -190,7 +190,15 @@ def create_app(
 
         try:
             while True:
-                event = await websocket.receive_json()
+                try:
+                    event = await websocket.receive_json()
+                except (ValueError, KeyError, TypeError, RecursionError):  # unreadable JSON or a binary frame
+                    event = None
+                if not isinstance(event, dict):
+                    await send(
+                        {"type": "error", "code": "invalid-message", "message": "Messages must be JSON objects"}
+                    )
+                    continue
                 event_type = event.get("type")
 
                 if event_type == "heartbeat":
@@ -240,6 +248,11 @@ def create_app(
                     if len(text) > 4000:
                         await send({"type": "error", "code": "input-too-long", "message": "Text input exceeds 4000 characters"})
                         continue
+                    try:  # half of an emoji would sit in the history and break every later reply
+                        text.encode("utf-8")
+                    except UnicodeEncodeError:
+                        await send({"type": "error", "code": "invalid-message", "message": "Message text is not readable"})
+                        continue
                     if session.response_task is not None and not session.response_task.done():
                         await send(
                             {
@@ -255,6 +268,8 @@ def create_app(
 
                 await send({"type": "error", "code": "unknown-event", "message": "Unsupported event type"})
         except WebSocketDisconnect:
+            pass
+        finally:
             await session.interrupt()
 
     return application
