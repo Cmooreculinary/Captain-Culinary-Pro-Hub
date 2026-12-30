@@ -1,3 +1,4 @@
+import { coachAvailable } from "./coach";
 import type { Question, Step } from "./content/types";
 import { media } from "./media";
 
@@ -99,10 +100,17 @@ export const steakSteps: Step[] = [
     insight: "Wait for the oil to shimmer before the meat goes in. That is how you build a crust.",
   },
   {
+    title: "Wash again",
+    action: "Wash your hands with soap for 20 seconds.",
+    detail: "Dry them on a clean towel and tell me when that is done.",
+    seconds: 20,
+    insight: "You handled raw meat. Clean hands before the next task.",
+  },
+  {
     title: "Hands off",
     action: "Leave the steak alone.",
-    detail: "Tell me when three minutes have passed.",
-    seconds: 180,
+    detail: "Tell me when the timer is up.",
+    seconds: 150,
     insight: "Moving it now tears the crust. Wait, then tell me the time.",
   },
   {
@@ -127,13 +135,19 @@ export const steakSteps: Step[] = [
   {
     title: "Temperature check",
     action: "Take the temperature in the center and read it to me.",
-    detail: "Do not guess from color alone.",
+    detail: "We are looking for at least 145°F. Below that, it goes back on the heat.",
     insight: "Your thermometer is the check. Tell me the number.",
   },
   {
+    title: "Kill the heat",
+    action: "Turn off the burner.",
+    detail: "Tell me when it is off.",
+    insight: "The pan stays very hot after the flame is gone. Leave the handle turned in.",
+  },
+  {
     title: "Rest the steak",
-    action: "Move the steak to a warm plate.",
-    detail: "Tell me when it is off the heat.",
+    action: "Move the steak to a clean, warm plate.",
+    detail: "Use clean tongs. Tell me when it is on the plate.",
     insight: "Rest comes next. We do not slice yet.",
   },
   {
@@ -151,19 +165,25 @@ export const steakSteps: Step[] = [
   },
 ];
 
-/** Recipes have no written walkthrough. Set the station, then live coaching takes over. */
-export function recipeSteps(title: string): Step[] {
+/** Recipes have no written walkthrough. Set the station, then live coaching takes over, if it is on. */
+export function recipeSteps(title: string, live: boolean = coachAvailable): Step[] {
   return [
     ...steakSteps.slice(0, 2),
-    {
-      title: "Call the board",
-      action: `Tell Cap what you have for the ${title}.`,
-      detail: "Live coaching picks up from here, one action at a time.",
-      insight: "Start with one ingredient, Chef. What is on the board?",
-    },
+    live
+      ? {
+          title: "Call the board",
+          action: `Tell Cap what you have for the ${title}.`,
+          detail: "Live coaching picks up from here, one action at a time.",
+          insight: "Start with one ingredient, Chef. What is on the board?",
+        }
+      : {
+          title: "No written steps yet",
+          action: "Pick a recipe with full steps, Chef.",
+          detail: "Live coaching is not switched on yet, so this one stops here.",
+          insight: "Your station is set, Chef. That work carries to the next dish.",
+        },
   ];
 }
-
 
 export const curriculum = [
   {

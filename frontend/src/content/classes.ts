@@ -166,7 +166,7 @@ export const classes: CookingClass[] = [
       },
       {
         heading: "One idea, many kitchens",
-        body: "Other cooks build on the same idea. The Cajun trinity uses 2 parts onion, 1 part celery and 1 part bell pepper. It starts dishes like jambalaya. White mirepoix uses onion, celery, parsnip and leek in equal parts. It keeps pale stocks and sauces pale.",
+        body: "Other cooks build on the same idea. The Cajun trinity is onion, celery and bell pepper. Many cooks use 2 parts onion to 1 part celery and 1 part bell pepper, and others use equal parts. It starts dishes like jambalaya. White mirepoix uses onion, celery, parsnip and leek in equal parts. It keeps pale stocks and sauces pale.",
       },
     ],
     practice: [

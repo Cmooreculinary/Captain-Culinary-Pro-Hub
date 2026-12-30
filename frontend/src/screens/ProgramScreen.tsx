@@ -1,11 +1,14 @@
 import { Link, useNavigate } from "react-router-dom";
 
+import { coachAvailable } from "../coach";
 import { Icon } from "../components/ui";
 import { media } from "../media";
 import { checkoutUrl, curriculum, PRICE } from "../program";
 
 const reasons = [
-  ["psychology", "AI Chef Feedback", "Cap corrects one technique at a time, from what you tell him."],
+  coachAvailable
+    ? ["psychology", "AI Chef Feedback", "Cap corrects one technique at a time, from what you tell him."]
+    : ["checklist", "Written Steps", "Cap's written steps go one action at a time."],
   ["front_hand", "Safety First", "Clear station and washed hands before the heat goes on."],
 ];
 
@@ -33,7 +36,7 @@ export function ProgramScreen() {
             Master the Art <br /> of <span className="text-primary">Cooking</span>
           </h1>
           <p className="mt-2 max-w-md text-lg font-light text-gray-300">
-            A 16-week cooking program, coached by Captain Culinary.
+            A 16-week cooking program, {coachAvailable ? "coached by" : "with"} Captain Culinary.
           </p>
         </div>
       </div>

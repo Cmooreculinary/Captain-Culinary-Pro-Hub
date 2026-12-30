@@ -83,7 +83,7 @@ export const masters: Master[] = [
       },
       {
         heading: "The book",
-        body: "The Roman cookbook that carries his name, De Re Coquinaria, was put together centuries later, around the late 4th or early 5th century. It holds almost 500 recipes and is the oldest recipe collection to survive from antiquity. It rarely gives amounts, so cooks had to know their craft.",
+        body: "The Roman cookbook that carries his name, De Re Coquinaria, was put together centuries later, around the late 4th or early 5th century. It holds almost 500 recipes and is the best-known cookbook to survive from ancient Rome. Older recipes survive on clay tablets from Babylonia. It rarely gives amounts, so cooks had to know their craft.",
       },
       {
         heading: "How Rome seasoned",
@@ -97,6 +97,7 @@ export const masters: Master[] = [
     dishIds: ["honeyed-dates"],
     sources: [
       { label: "Apicius, University of Chicago", url: "https://penelope.uchicago.edu/encyclopaedia_romana/wine/apicius.html" },
+      { label: "Oldest written recipes, Guinness World Records", url: "https://www.guinnessworldrecords.com/world-records/630174-oldest-written-recipes" },
       { label: "Roman stuffed dates, Tasting History", url: "https://www.tastinghistory.com/recipes/romandates" },
     ],
   },

@@ -7,6 +7,25 @@ from datetime import UTC, datetime
 from .contracts import ChatMessage
 
 
+# The whole history is re-sent on every turn, so it has to stop growing.
+MAX_HISTORY_BYTES = 16000
+
+
+def trim_history(history: list[ChatMessage]) -> None:
+    """Drop the oldest messages in place. The newest is always kept."""
+    start = len(history)
+    total = 0
+    while start > 0:
+        # surrogatepass: client text can hold lone surrogates, and measuring it must not fail.
+        total += len(history[start - 1]["content"].encode("utf-8", "surrogatepass"))
+        if total > MAX_HISTORY_BYTES and start < len(history):
+            break
+        start -= 1
+    while start < len(history) - 1 and history[start]["role"] != "user":
+        start += 1
+    del history[:start]
+
+
 @dataclass(slots=True)
 class CameraFrameMetadata:
     mime_type: str

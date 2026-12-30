@@ -46,6 +46,15 @@ def _parse_auth_url(name: str, raw: str) -> str:
     return value
 
 
+def _parse_limit(name: str, default: int) -> int:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    if not (raw.isascii() and raw.isdigit()):
+        raise ValueError(f"{name} must be a whole number, 0 or more (0 means no limit)")
+    return int(raw)
+
+
 def _is_local_origin(origin: str) -> bool:
     return urlparse(origin).hostname in {"localhost", "127.0.0.1", "::1"}
 
@@ -69,6 +78,9 @@ class Settings:
     auth_issuer: str = ""
     auth_jwks_url: str = ""
     auth_audience: str = ""
+    coach_user_daily_replies: int = 100
+    coach_total_daily_replies: int = 300
+    coach_max_sockets_per_user: int = 3
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -96,11 +108,22 @@ class Settings:
             raise ValueError("MAX_CAMERA_FRAME_BYTES must be between 1024 and 10485760")
 
         cors_origins = _parse_origins(os.getenv("CORS_ORIGINS", "http://localhost:5173"))
+        public_site = not all(_is_local_origin(origin) for origin in cors_origins)
         auth_issuer = _parse_auth_url("AUTH_ISSUER", os.getenv("AUTH_ISSUER", ""))
-        if not auth_issuer and not all(_is_local_origin(origin) for origin in cors_origins):
+        if not auth_issuer and public_site:
             raise ValueError(
                 "AUTH_ISSUER is required when CORS_ORIGINS allows a public site; "
                 "without it anyone could use the coach"
+            )
+
+        # A local model costs nothing per reply, so the offline fallback is not capped by default.
+        local_model = agent_provider == "ollama"
+        user_replies = _parse_limit("COACH_USER_DAILY_REPLIES", 0 if local_model else 100)
+        total_replies = _parse_limit("COACH_TOTAL_DAILY_REPLIES", 0 if local_model else 300)
+        if agent_provider == "claude" and public_site and total_replies == 0:
+            raise ValueError(
+                "COACH_TOTAL_DAILY_REPLIES cannot be 0 when CORS_ORIGINS allows a public site; "
+                "paid replies need a daily limit"
             )
 
         return cls(
@@ -119,6 +142,9 @@ class Settings:
             auth_jwks_url=_parse_auth_url("AUTH_JWKS_URL", os.getenv("AUTH_JWKS_URL", ""))
             or (f"{auth_issuer.rstrip('/')}/.well-known/jwks.json" if auth_issuer else ""),
             auth_audience=os.getenv("AUTH_AUDIENCE", "").strip(),
+            coach_user_daily_replies=user_replies,
+            coach_total_daily_replies=total_replies,
+            coach_max_sockets_per_user=_parse_limit("COACH_MAX_SOCKETS_PER_USER", 3),
         )
 
     def origin_is_allowed(self, origin: str | None) -> bool:

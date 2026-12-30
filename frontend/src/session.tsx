@@ -57,7 +57,11 @@ function readSession(): Session {
 }
 
 function writeSession(session: Session) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+  } catch {
+    // Private mode or a full store: the session lasts until the tab closes.
+  }
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {
@@ -83,7 +87,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       },
       signOut: () => {
         setSession(emptySession);
-        localStorage.removeItem(STORAGE_KEY);
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch {
+          // Storage is blocked, so there is nothing saved to remove.
+        }
       },
     }),
     [session],

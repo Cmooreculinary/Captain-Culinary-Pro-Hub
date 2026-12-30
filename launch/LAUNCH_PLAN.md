@@ -1,19 +1,20 @@
 # Pro Hub — Launch Plan
 
-Lead: Claude (Claude Code). Last updated: 2026-12-25.
+Lead: Claude (Claude Code). Last updated: 2026-12-30.
 
 ## Where we stand
 
 | Area | State | Launch-ready? |
 |---|---|---|
-| Backend tests | 7 suites pass, 92% coverage (85% floor) | Yes |
-| Frontend build | Builds clean (Vite, 337 kB JS) | Yes |
-| Coach (Claude + Ollama) | Works locally; safety suite pinned | Yes, locally |
+| Backend tests | 111 tests pass, 94% coverage (85% floor) | Yes |
+| Frontend tests and build | 15 tests pass, builds clean | Yes |
+| Coach on Claude | Tests use stand-ins. Nobody has recorded how the real model answers pushy safety questions | **No** |
+| **Offline coach (`qwen3:1.7b`)** | Runs, but gave unsafe answers in a 20-answer test on 2026-12-30. See `WORK_ORDERS.md`, item 1 | **No. Not for customers** |
 | Screens (Stitch redesign, 16 routes) | Done | Mostly |
 | **Login** | Not built. The screen asks only for a first name, saved in the browser | **No** |
 | **Payment** | Card form removed. Enrollment stays closed until a hosted checkout page is set | **No** |
 | **Backend hosting** | None. README says "do not expose publicly" | **No** |
-| **Backend abuse guard** | Sign-in lock built and tested; the website does not send a sign-in yet. No rate limit, no spend cap | **No** |
+| **Backend abuse guard** | Sign-in lock, daily reply limits and session limits built and tested. Counts reset if the server restarts and are per server process. A spend limit in the Anthropic console is still needed. The website does not send a sign-in yet | **No** |
 | Cloudflare config | Builds the app and serves every page | Yes |
 | **Terms / Privacy** | 3-line placeholders | **No** |
 | Coach URL | Set by `VITE_COACH_WS_URL`; shows "not switched on" until then | Yes |

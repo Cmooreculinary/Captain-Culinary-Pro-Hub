@@ -1,5 +1,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
+import { withContext } from "./cook";
+
 export type ConnectionState = "offline" | "connecting" | "ready" | "error";
 export type TranscriptEntry = { id: string; role: "chef" | "captain" | "system"; text: string };
 
@@ -16,6 +18,9 @@ type ServerEvent = {
 const endpoint: string =
   import.meta.env.VITE_COACH_WS_URL?.trim() || (import.meta.env.DEV ? "ws://localhost:8000/ws/coach" : "");
 
+/** False until a coaching service is configured. Screens must not promise live coaching then. */
+export const coachAvailable = Boolean(endpoint);
+
 export function useCoach() {
   const [connection, setConnection] = useState<ConnectionState>("offline");
   const [input, setInput] = useState("");
@@ -31,6 +36,11 @@ export function useCoach() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const cameraStreamRef = useRef<MediaStream | null>(null);
   const transcriptRef = useRef<HTMLDivElement | null>(null);
+  // One entry per interrupt still waiting for its ack. True means a step change sent it.
+  const interruptsRef = useRef<boolean[]>([]);
+  // Where the chef is in the recipe. Added to typed and spoken questions, since the coach does not see the screen.
+  const contextRef = useRef("");
+  const moveRef = useRef<number | undefined>(undefined);
   const sessionId = useMemo(() => crypto.randomUUID(), []);
 
   speakRef.current = speakReplies;
@@ -72,6 +82,7 @@ export function useCoach() {
     setConnection("connecting");
     const socket = new WebSocket(`${endpoint}/${sessionId}`);
     socketRef.current = socket;
+    interruptsRef.current = [];
 
     const isCurrent = () => socketRef.current === socket;
     socket.onclose = () => {
@@ -86,15 +97,26 @@ export function useCoach() {
     };
     socket.onmessage = (message) => {
       if (!isCurrent()) return;
-      const event = JSON.parse(message.data) as ServerEvent;
+      let event: ServerEvent;
+      try {
+        event = JSON.parse(message.data) as ServerEvent;
+      } catch {
+        return;
+      }
+      if (!event || typeof event !== "object") return;
+      // Until the server confirms a step change, anything still arriving belongs to the old step.
+      const stale = interruptsRef.current.includes(true);
+      if (stale && (event.type === "text-delta" || event.type === "assistant-complete")) return;
       if (event.type === "ready") {
         setConnection("ready");
         setRuntimeNote(
           event.agent_configured
             ? `Coach online: ${event.provider ?? "unknown"} / ${event.model ?? "model unset"}.`
-            : event.provider === "ollama"
-              ? "Backend connected. OLLAMA_MODEL still needs an exact local model name."
-              : "Backend connected. ANTHROPIC_API_KEY still needs to be set in backend/.env.",
+            : !import.meta.env.DEV
+              ? "Cap is connected but not set up yet."
+              : event.provider === "ollama"
+                ? "Backend connected. OLLAMA_MODEL still needs an exact local model name."
+                : "Backend connected. ANTHROPIC_API_KEY still needs to be set in backend/.env.",
         );
       } else if (event.type === "assistant-start") {
         setStreamingText("");
@@ -122,7 +144,7 @@ export function useCoach() {
         setStreamingText("");
       } else if (event.type === "interruption-ack") {
         setStreamingText("");
-        addEntry("system", "Response stopped.");
+        if (!interruptsRef.current.shift()) addEntry("system", "Response stopped.");
       } else if (event.type === "camera-frame-ack") {
         addEntry("system", "Camera frame transported. It was not kept and it was not read as a safety or doneness check.");
       } else if (event.type === "error") {
@@ -134,8 +156,9 @@ export function useCoach() {
   const sendText = (text: string) => {
     const clean = text.trim();
     if (!clean || socketRef.current?.readyState !== WebSocket.OPEN) return;
+    window.clearTimeout(moveRef.current); // The question already says which step this is.
     addEntry("chef", clean);
-    socketRef.current.send(JSON.stringify({ type: "text-input", text: clean }));
+    socketRef.current.send(JSON.stringify({ type: "text-input", text: withContext(clean, contextRef.current) }));
     setInput("");
   };
 
@@ -144,9 +167,27 @@ export function useCoach() {
     sendText(input);
   };
 
-  const interrupt = () => {
+  const sendInterrupt = (silent: boolean) => {
     window.speechSynthesis?.cancel();
-    socketRef.current?.send(JSON.stringify({ type: "interrupt-signal" }));
+    if (socketRef.current?.readyState !== WebSocket.OPEN) return;
+    interruptsRef.current.push(silent);
+    socketRef.current.send(JSON.stringify({ type: "interrupt-signal" }));
+  };
+
+  const interrupt = () => sendInterrupt(false);
+
+  /** The chef changed steps: stop any reply still running, then say where we are. */
+  const moveTo = (message: string) => {
+    setStreamingText("");
+    if (socketRef.current?.readyState !== WebSocket.OPEN) return;
+    sendInterrupt(true);
+    // Every message is a paid reply, so tapping through several steps sends only the last one.
+    window.clearTimeout(moveRef.current);
+    moveRef.current = window.setTimeout(() => {
+      if (socketRef.current?.readyState !== WebSocket.OPEN) return;
+      addEntry("chef", message);
+      socketRef.current.send(JSON.stringify({ type: "text-input", text: message }));
+    }, 700);
   };
 
   const enableCamera = async () => {
@@ -192,6 +233,8 @@ export function useCoach() {
     sendText,
     submit,
     interrupt,
+    moveTo,
+    contextRef,
     enableCamera,
     sendCameraFrame,
   };

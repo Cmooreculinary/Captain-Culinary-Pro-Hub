@@ -1,5 +1,6 @@
 import { Link, Navigate } from "react-router-dom";
 
+import { coachAvailable } from "../coach";
 import { Cap } from "../components/Cap";
 import { Icon } from "../components/ui";
 import { media } from "../media";
@@ -45,7 +46,7 @@ export function ConfirmedScreen() {
       <ol className="mt-3 flex flex-col gap-4">
         {[
           ["countertops", "Prep your kitchen", "Get the station ready for the first practical."],
-          ["smart_toy", "Meet Cap", "He coaches one action at a time."],
+          ["smart_toy", "Meet Cap", coachAvailable ? "He coaches one action at a time." : "His written steps go one action at a time."],
           ["restaurant", "First knife-skills lesson", "Claw grip, then the rocking motion."],
         ].map(([icon, title, detail]) => (
           <li key={title} className="flex gap-3">
