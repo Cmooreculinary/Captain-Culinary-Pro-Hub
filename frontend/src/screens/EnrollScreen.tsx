@@ -5,8 +5,8 @@ import { media } from "../media";
 import { checkoutUrl, PRICE } from "../program";
 
 const perks = [
-  ["restaurant", "All 16 weeks of the program"],
-  ["model_training", "Live coaching, one action at a time"],
+  ["restaurant", "Planned 16-week schedule"],
+  ["model_training", "Live coaching planned"],
 ];
 
 export function EnrollScreen() {
@@ -34,7 +34,7 @@ export function EnrollScreen() {
             </div>
             <p className="text-3xl font-extrabold">{PRICE}</p>
           </div>
-          <p className="mt-1 text-sm text-text-secondary">You pay on a secure checkout page; this app never sees your card number.</p>
+          <p className="mt-1 text-sm text-text-secondary">{checkoutUrl ? "Payment takes place on an external checkout page." : "Enrollment is closed. No payment is due."}</p>
           <ul className="mt-4 flex flex-col gap-3">
             {perks.map(([icon, label]) => (
               <li key={label} className="flex items-center gap-3 text-sm">

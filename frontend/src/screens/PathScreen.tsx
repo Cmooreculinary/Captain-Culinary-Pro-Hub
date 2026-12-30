@@ -20,7 +20,7 @@ export function PathScreen() {
             <p className="text-xs text-text-secondary">Saved in this browser only</p>
           </div>
         </div>
-        {session.name ? (
+        {session.name || session.lessonReviewed || session.classesPassed.length > 0 ? (
           <button type="button" className="min-h-11 px-2 text-sm font-bold text-text-secondary" onClick={signOut}>
             Clear my info
           </button>

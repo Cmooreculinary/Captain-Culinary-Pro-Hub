@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { discoverTabs, Icon, TabBar } from "../components/ui";
 import { classes } from "../content/classes";
+import { findDishes } from "../content/dishes";
 import { masters } from "../content/masters";
 import { regions } from "../content/regions";
 import { recipes } from "../program";
@@ -56,7 +57,7 @@ export function DiscoverScreen() {
       <nav className="mt-5 grid grid-cols-3 gap-3 px-5" aria-label="Your kitchen">
         {kitchen.map((item) => (
           <Link key={item.to} to={item.to} className="flex flex-col items-center rounded-2xl border border-white/5 bg-surface-dark px-2 py-4 text-center">
-            <Icon name={item.icon} className="text-3xl text-primary" />
+            <Icon name={item.icon} className="max-w-full overflow-hidden text-3xl text-primary" />
             <span className="mt-1 text-sm font-bold">{item.title}</span>
             <span className="text-xs text-text-secondary">{item.detail}</span>
           </Link>
@@ -106,7 +107,7 @@ export function DiscoverScreen() {
               </div>
               <p className="mt-2 font-bold">{recipe.title}</p>
               <p className="text-xs text-text-secondary">
-                {recipe.time} · {recipe.level}
+                {findDishes([recipe.id]).length ? recipe.time : "Setup only"} · {recipe.level}
               </p>
             </button>
           ))}
@@ -127,7 +128,7 @@ export function DiscoverScreen() {
               <img src={recipe.image} alt="" className="h-28 w-full rounded-2xl object-cover" />
               <p className="mt-2 text-sm font-bold">{recipe.title}</p>
               <p className="text-xs text-text-secondary">
-                {recipe.time} · {recipe.level}
+                {findDishes([recipe.id]).length ? recipe.time : "Setup only"} · {recipe.level}
               </p>
             </button>
           ))}
