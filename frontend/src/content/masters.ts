@@ -83,7 +83,7 @@ export const masters: Master[] = [
       },
       {
         heading: "The book",
-        body: "The Roman cookbook that carries his name, De Re Coquinaria, was put together centuries later, around the late 4th or early 5th century. It holds almost 500 recipes and is the oldest recipe collection to survive from antiquity. It rarely gives amounts, so cooks had to know their craft.",
+        body: "The Roman cookbook that carries his name, De Re Coquinaria, was put together centuries later, around the late 4th or early 5th century. It holds almost 500 recipes from the ancient Roman world. It rarely gives amounts, so cooks had to know their craft.",
       },
       {
         heading: "How Rome seasoned",

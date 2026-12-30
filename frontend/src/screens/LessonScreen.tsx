@@ -71,8 +71,8 @@ export function LessonScreen() {
       )}
       {tab === "Discussion" && (
         <section className="px-5 pt-5 text-sm text-text-secondary">
-          <p>Ask Cap on the live session. He answers from what you report, one action at a time.</p>
-          <Link to="/cook" className="mt-3 inline-block font-bold text-primary">Open live cooking</Link>
+          <p>Live questions require a connected coach.</p>
+          <Link to="/cook" className="mt-3 inline-block font-bold text-primary">Open cooking</Link>
         </section>
       )}
 
