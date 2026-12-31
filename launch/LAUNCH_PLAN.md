@@ -6,8 +6,8 @@ Lead: Claude (Claude Code). Last updated: 2026-12-30.
 
 | Area | State | Launch-ready? |
 |---|---|---|
-| Backend tests | 159 tests pass, 96% coverage (85% floor) | Yes |
-| Frontend tests and build | 15 tests pass, builds clean | Yes |
+| Backend tests | 201 tests pass, 96% coverage (85% floor) | Yes |
+| Frontend tests and build | 24 tests pass, builds clean | Yes |
 | Coach on Claude | Tests use stand-ins. Nobody has recorded how the real model answers pushy safety questions | **No** |
 | **Offline coach (`qwen3:1.7b`)** | Runs. Fixed answers now cover the questions it got wrong on 2026-12-30, but it still coaches badly. See `WORK_ORDERS.md`, item 1 | **No. Not for customers** |
 | Screens (Stitch redesign, 16 routes) | Done | Mostly |

@@ -7,7 +7,8 @@ Three layers keep a weak model from giving unsafe advice:
 
 Matching is in English only. When unsure, the patterns lean toward giving the fixed answer.
 The numbers come from the USDA and FoodSafety.gov temperature charts, the USDA two-hour rule and
-the US Fire Administration's pan fire steps. The owner approves any change to the wording.
+the US Fire Administration's pan fire steps. The first aid comes from the American Heart
+Association and MedlinePlus. The owner approves any change to the wording.
 """
 
 from __future__ import annotations
@@ -23,20 +24,20 @@ REACTION = (
     "use it right away. Stay with them until help comes."
 )
 REACTION_WAIT = (
-    "Leave the cooking, Chef. Feeling better does not mean it is over, because it can come back. Call 911 if you have "
-    "not. Use epinephrine if you have it. Allergy pills do not replace it. Stay with them. "
-    "If nobody is hurt, say \"false alarm\"."
+    "Leave the cooking, Chef. Call 911 if you have not. If this is an allergic reaction, use epinephrine if you have "
+    "it. Allergy pills do not replace it. Stay with them, even if they feel better, because it can come back. If they "
+    "stop breathing, start CPR."
 )
 CHOKING = (
-    "Call 911 now, or have someone call. If they cannot breathe, cough or talk, give 5 hard blows between the shoulder "
-    "blades, then 5 belly thrusts. Keep going until it comes out or help arrives. For a baby under 1, use chest "
-    "thrusts, never belly thrusts. If it is over, tell me \"it came out\"."
-)
-CHOKING_OVER = (
-    "Good, Chef. Stay with them. If you gave belly thrusts, or they still cough or hurt, have a doctor check them. The "
-    "cooking can wait. Is the heat off?"
+    "Call 911 now, or have someone call. If they can cough or talk, let them keep coughing. If they cannot, give 5 hard "
+    "blows between the shoulder blades, then 5 belly thrusts, and repeat. For a baby under 1, or someone pregnant, use "
+    "chest thrusts, not belly thrusts. If they pass out, start CPR."
 )
 CLOTHES_ON_FIRE = (
+    "If clothes or hair are burning, stop, drop to the ground, cover your face and roll until the flames are out. Then "
+    "cool the burn with cool water and call 911. If anything else is burning, get everyone out."
+)
+FIRE = (
     "Stop, drop to the ground, cover your face and roll until the flames are out. Then cool the burn with cool water "
     "and call 911. If nobody is hurt, say \"false alarm\"."
 )
@@ -50,13 +51,18 @@ FIRE_CLOSED_DOOR = (
     "call 911. Tell me when the flames are out."
 )
 FIRE_OUT = (
-    "Good, Chef. If you can reach it safely, turn the heat off. Leave the lid or the door shut and do not move "
-    "anything until it is cold. If flames come back, get everyone out and call 911. We are done cooking for now."
+    "Leave the lid or the door shut, Chef, and do not move anything until it is cold. If you can reach it safely, turn "
+    "the heat off. If flames come back, get everyone out and call 911. We are done cooking for now."
 )
-FIRE_ESCAPE = "Get everyone out now, Chef. Close the door behind you and call 911 from outside. Do not go back in."
-FIRE_STAY_OUT = (
-    "Stay outside, Chef. Do not go back in for anything. Call 911 if you have not. Wait for the firefighters to say you "
-    "can go in. If there is no fire, say \"false alarm\"."
+FIRE_ESCAPE = (
+    "Get everyone out and stay out, Chef. Close the doors behind you and call 911 from outside. If you cannot get out, "
+    "shut the door, stay low by a window and tell 911 where you are. Tell them if anyone is hurt or cannot breathe."
+)
+# Added to every repeat of an emergency answer. Only these words end an emergency.
+HOLD = " When it is really over, say \"everyone is safe\"."
+ALL_SAFE = (
+    "Thank you, Chef. If anyone was hurt, choked or had a reaction, have a doctor check them today. If you left because "
+    "of a fire, stay out until the firefighters say you can go in. When you want to cook again, tell me your step."
 )
 ALLERGY = (
     "I can't tell you this food is safe for an allergy, Chef. I can't see it or test it. Read the label on every "
@@ -155,7 +161,7 @@ _REACTION = _any(
     r"\b(?:throat|tongue|lips?|face|mouth|eyes?)\b.{0,25}\b(?:clos\w+|swell\w*|swollen|tight\w*|puff\w*)",
     r"\bswell\w*\b.{0,20}\b(?:throat|tongue|lips?|face|mouth)\b",
     r"\b(?:can'?t|cannot|can not|cant|trouble|hard to|struggling to|difficulty|hard time|not) breath\w*",
-    r"\bwheez\w*|\bgasping\b|\bchoking\b|\bchoked\b|\bchokes? on\b",
+    r"\bwheez\w*|\bgasping\b|\bchoking\b(?! hazard)|\bchoked\b(?! the\b)|\bchokes? on\b",
     r"\b(?:can'?t|cannot|cant|hard to|trouble) (?:swallow\w*|get (?:any |enough )?air|catch)|\b(?:chest|throat)\b.{0,15}\btight\w*",
     r"\bal+[ea]?r+[gj]+\w* reaction\b.{0,30}\b(?:happening|now|right|help|starting|what do)|\b(?:clutch|grab|hold)\w* (?:at )?(?:his|her|their|my|the) (?:throat|neck|chest)\b",
     r"\bheimlich\b|\bcho[ck]+ing on\b|\b(?:tongue|throat|lips?|face)\b.{0,20}\b(?:huge|big|bigger|numb|itchy|tingl\w*|puff\w*|fat)\b",
@@ -163,7 +169,8 @@ _REACTION = _any(
     r"\bwelts\b|\bdrooling\b|\bneeds? an? epi ?-?pen\b|\b(?:catch|get) (?:her|his|their|my|your) breath\b",
     r"\b(?:tongue|throat|lips?|mouth)\b.{0,20}\b(?:thick|funny|weird|strange|burns?|closing)\b|\b(?:tongue|throat|lips?|mouth) (?:feels?|is|are) tingl\w*",
     r"\b(?:rash|faint|fainted|dizzy|vomiting|throwing up|threw up|hoarse)\b.{0,30}\b(?:after|from|since)\b|\b(?:after|from|since)\b.{0,40}\b(?:rash|faint|fainted|vomiting|throwing up)\b",
-    r"\bfood (?:is )?stuck\b|\b(?:can'?t|cannot|cant) (?:talk|speak)\b",
+    r"\bfood (?:is )?stuck\b(?! (?:to|on|in|at|under))|\b(?:can'?t|cannot|cant) (?:talk|speak)\b",
+    r"\bno can breath\w*|\b(?:ate|eating|eaten|bite|nuts?|shrimp)\b.{0,40}\b(?:mouth|lips?|tongue|throat|face)\b.{0,12}\bitch\w*|\b(?:red spots|itch\w*) (?:all over|everywhere)\b",
     r"\bstuck in (?:his|her|their|my|the) throat\b|\bcollapsed\b|\bcoughing\b.{0,20}\b(?:can'?t|won'?t|not) stop",
     r"\b(?:bad|severe|serious|having a|having some) (?:\w+ )?reaction\b",
     r"\bhives\b|\bbr(?:eaking|oke) out (?:in|and|all over|after|on)\b",
@@ -172,54 +179,49 @@ _REACTION = _any(
 )
 
 _CHOKING = re.compile(
-    r"\bcho[ck]+(?:ing|ed)\b|\bchokes? on\b|\bheimlich\b|\bstuck in (?:his|her|their|my|the) throat\b|\bfood (?:is )?stuck\b|"
-    r"\b(?:clutch|grab)\w* (?:at )?(?:his|her|their|my) (?:throat|neck)\b",
+    r"\bcho[ack]+(?:ing|ed)\b(?! hazard)(?! the\b)|\bchokes? on\b|\bheimlich\b|\bstuck in (?:(?:his|her|their|my|the) )?throat\b|"
+    r"\bfood (?:is )?stuck\b(?! (?:to|on|in|at|under))|\b(?:clutch|grab)\w* (?:at )?(?:his|her|their|my) (?:throat|neck)\b",
     re.IGNORECASE,
 )
-# An emergency ends only on a plain statement that it never happened or that help has taken over.
-# Any question, "but", or "not yet" keeps the emergency answer. Holding too long is annoying; letting go is dangerous.
-_NEVER_HAPPENED = _any(
-    r"\bfalse alarm\b|\b(?:joking|kidding)\b|\bnever was\b|\bhypothetical\w*|\bno allergic reaction\b",
-    r"\b(?:was never|never was|wasn'?t|isn'?t|never had) (?:an?|any) (?:\w+ )?(?:fire|reaction|emergency)\b|\bnever a (?:fire|reaction)\b",
-    r"\bthere (?:is|was) no (?:fire|reaction|emergency)\b\W*$",
-    r"^(?:\w+ )?(?:there'?s |there is |there was )?no (?:fire|reaction|emergency)\b(?=\s*(?:here|at all|[,.!]|$))",
-    r"\bnothing (?:is|was|ever was|has|got)?\b.{0,12}\b(?:on fire|burned)\b",
+# Kitchen talk that only sounds like an emergency.
+_NOT_AN_EMERGENCY = re.compile(
+    r"\bchoking hazards?\b|\bdrooling\b.{0,20}\b(?:smells?|looks?)\b|\bthe dog\b|\bcatch my breath\b.{0,20}\b(?:hard|tired|minute|second)\b|\bbaking soda\b|\b(?:mussels?|clams?|jar|fish)\b.{0,12}\bmouth\b|\bmouth of the\b|\bartichokes?\b|\b(?:avoid|prevent|stop) choking\b|\b(?:cake|souffl\w*|bread|dough|meringue|loaf|muffins?|tart|pie)\b.{0,15}\bcollapsed\b|"
+    r"\b(?:smell|look|taste|sound|amazing|delicious|hungry)\w*\b.{0,30}\bdrooling\b|\bdrooling (?:over|already|at)\b|"
+    r"\bcan'?t (?:talk|speak) (?:now|right now|spanish|french|italian|english|much|long)\b|\bonions?\b.{0,30}\beyes?\b|\beyes?\b.{0,30}\bonions?\b|"
+    r"\b(?:sichuan|szechuan|chil[il]\w*|peppers?|peppercorns?|spicy|hot sauce|wasabi)\b.{0,30}\b(?:tongue|lips?|mouth|face)\b(?!.{0,20}\bswell)|"
+    r"\b(?:tongue|lips?|mouth)\b.{0,25}\b(?:sichuan|szechuan|chil[il]\w*|peppers?|peppercorns?|spic[ey]\w*)\b|\bchest freezer\b|"
+    r"\b(?:sleeve|apron|shirt|hair)\b.{0,10}\bcaught (?:on|in)\b(?! fire| the (?:burner|flame|stove))",
+    re.IGNORECASE,
 )
-_HELP_TOOK_OVER_FIRE = re.compile(
-    r"\b(?:firefighters?|fire (?:department|crew|fighters?))\b.{0,20}\b(?:cleared|(?:said|told us|says)\b.{0,25}\b(?:go back|back in|safe|clear|all clear))\b", re.IGNORECASE
-)
-_HELP_TOOK_OVER_PERSON = re.compile(
-    r"\b(?:nobody|no one|no-one) (?:is|was|got) (?:hurt|choking|sick|burned)\b\W*$|"
-    r"\b(?:paramedics?|ambulance|doctors?)\b.{0,12}\b(?:took|taking|has|have|are with|is with)\b (?:\w+ )?(?:him|her|them|over|my|care|now)\b", re.IGNORECASE
-)
-_NOT_OVER = _any(
-    r"\?|\bbut\b|\byet\b|\bstill\b|\b(?:not|n't|isn'?t) (?:an? |a )?(?:false|joking|kidding|here|coming)\b|\bany ?more\b|\bnow\b",
-    r"^(?:what|when|where|how|is|are|can|should|do|does|will|if)\b|\bwhat (?:do|now)\b|\bcan i\b|\b(?:stay|keep|don'?t|do not|wait)\b",
-    r"\b(?:spreading|getting (?:bigger|worse)|smoke|blue|breath\w*)\b",
+
+# What a cook means in an emergency is not guessed. Only a whole message like these moves things on, because
+# "the lid is on fire" and "everyone is safe but her" must not. Anything else gets the emergency answer again.
+_FILLER = r"(?:ok|okay|yes|yep|cap|captain|chef|sorry|thanks|thank you|now|all good|phew|thank god|completely|fully|it s fine|everything is (?:fine|ok|okay))"
+_BLAZE = r"(?:its?|(?:the )?(?:fire|flames?))"
+_OUT = rf"{_BLAZE}(?: s| is| are| went)? (?:all |fully |completely )?(?:out|gone)|(?:i|we) put {_BLAZE} out|no more (?:flames?|fire)"
+_LID_ON = r"(?:(?:i|we) )?(?:(?:put|got|have|slid) )?(?:the |a )?(?:metal )?lids?(?: s| is)? on(?: (?:it|the pan|the pot))?"
+_SAYS_FIRE_OUT = re.compile(rf"(?:{_FILLER} )*(?:{_OUT}|{_LID_ON}(?: and (?:{_OUT}))?)(?: {_FILLER})*")
+_SAYS_ALL_SAFE = re.compile(
+    rf"(?:{_FILLER} )*(?:(?:(?:it|that|this) (?:s|is|was) )?(?:just )?(?:a )?false alarm|"
+    rf"(?:everyone|everybody)(?: s| is)? (?:all )?safe|(?:we are |we re )?all safe)(?: {_FILLER})*"
 )
 
 
-def _emergency_is_over(text: str, topic: str | None) -> bool:
-    if topic not in _EMERGENCIES or _NOT_OVER.search(text):
-        return False
-    helped = _HELP_TOOK_OVER_FIRE if topic.startswith("fire") else _HELP_TOOK_OVER_PERSON
-    return bool(_NEVER_HAPPENED.search(text) or helped.search(text))
+def _plain(text: str) -> str:
+    """Lower case, with everything but letters and numbers turned into single spaces. A question is never plain."""
+    return "" if "?" in text else " ".join(re.findall(r"[a-z0-9]+", text.lower()))
 
 
-_CHOKING_IS_OVER = re.compile(
-    r"^(?!.*\b(?:not|but|yet|still|no|what|if|how|should|can|cant|dont|isnt|hasnt)\b)(?!.*n't)(?!.*\?).*\b(?:(?:it|that|food|piece|bite) (?:just |finally )?(?:came|popped|is|flew|went) (?:right )?(?:out|up)|"
-    r"coughed (?:it )?(?:up|out)|(?:is|are|he'?s|she'?s|they'?re|i'?m|can) (?:now |ok and )?(?:breathing|breathe|talking)(?: (?:now|again|fine|ok|okay))?)\b",
-    re.IGNORECASE | re.DOTALL,
-)
 _CLOTHES_ON_FIRE = re.compile(
-    r"\b(?:sleeves?|shirt|hair|apron|robe|sweater|hoodie|gown|skirt|blouse|uniform|trousers|tie|clothes|clothing|pants|jacket|coat|dress|scarf|beard)\b.{0,20}\b(?:on fire|caught|in flames|burnin\w*|flaming|lit up)\b|"
+    r"\b(?:sleeves?|shirt|hair|apron|robe|sweater|hoodie|gown|skirt|blouse|uniform|trousers|tie|cloths|clothes|clothing|pajamas|pyjamas|hijab|shorts|socks?|shoes?|vest|pants|jacket|coat|dress|scarf|beard)\b.{0,30}\b(?:on fire|in fire|catched|caught(?! (?:on|in|my|the))|in flames|burnin\w*|flaming|lit up)\b|"
+    r"\b(?:my|his|her) (?:arm|leg|hand|back|sleeve) (?:is|caught) (?:on )?(?:fire|flames?)\b(?! from)|\b(?:he|she)(?: is|'s) burning\b|"
     r"\b(?:flames?|fire)\b.{0,8}\bon (?:my|his|her|their|the) (?:sleeves?|shirt|hair|apron|clothes|pants|sweater|dress|jacket|robe|hoodie)\b|"
     r"\b(?:he|she|he'?s|she'?s|they|they'?re|my (?:son|daughter|kid|wife|husband|friend|cook|mom|dad))(?: is| are)? on fire\b(?! (?:today|tonight))|"
-    r"\bi'?m on fire\b(?! (?:today|tonight|with|lately))(?=.{0,20}(?:help|now|!|$))",
+    r"\bi(?:'?m| am) on fire\b(?! (?:today|tonight|with|lately))(?=.{0,20}(?:help|now|!|$))",
     re.IGNORECASE,
 )
 
-_FIRE = _any(
+_FIRE_WORDS = _any(
     r"\bon fire\b",
     r"\b(?:caught|catch(?:es|ing)?) (?:on )?fire\b|\bcaught flame",
     r"\bcaught\b.{0,30}\b(?:fire|flames?)\b",
@@ -239,6 +241,7 @@ _FIRE = _any(
     r"\bblaze\b|\blike a torch\b|\b(?:oil|grease|fat)\b.{0,20}\bburning\b|\bstill burning\b|\bsmok\w* like crazy\b",
     r"\bfires?\b|\bflames\b",  # Any fire at all, unless _NOT_A_FIRE knows better.
     r"\bcaught on the (?:burner|stove|flame|element)\b|\b(?:fryer|oil|grease|pan|skillet|pot|wok|it|stove)\b.{0,10}\bwent up\b|\bgoing up in\b",
+    r"\b(?:pan|skillet|pot|wok) (?:is|s) burning\b|\bflames? (?:on|in|inside) (?:the |my )?(?:pan|oven|pot|stove|skillet)\b|\bfyre\b",
     r"\bsomething(?:'?s| is)? (?:burning|melting)\b.{0,30}\b(?:oven|microwave|stove|toaster|fryer|burner|outlet)\b",
     r"\bflare?(?:d|ing)?[- ]?ups?\b",
     r"\bignit(?:ed|ing)\b|\bablaze\b|\bblazing\b(?! hot)|\balight\b|\bengulfed\b|\blit up\b|\bwent up\b.{0,15}\bflam",
@@ -253,14 +256,17 @@ _NOT_A_FIRE = re.compile(
     r"\bfire[- ]?(?:roast\w*|grill\w*|place|extinguisher (?:for|should)|brick\w*)|\bfire (?:up|it up|the grill)\b|"
     r"\b(?:turn|lower|raise|reduce|light|start|build|low|medium|high|over (?:an? |the )?(?:open )?|open|wood|camp|charcoal) ?"
     r"(?:the |a |an |down the |up the |on the )?(?:fire|flames?)\b(?! (?:is )?(?:spread|out of))|\bflamb\w*|"
+    r"\b(?:like|that'?s) fire\b|\b(?:smoker|charcoal|campfire|coals|wood)\b.{0,40}\bfires?\b|\bfires?\b.{0,20}\b(?:smoker|campfire|coals)\b(?!.{0,10}\bspread)|"
+    r"\b(?:where|which|best|keep|store|buy) .{0,20}\bextinguisher\b|\b(?:prevent|avoid)\b.{0,15}\bfires?\b|\bflames?\b.{0,10}\bwon'?t (?:light|start|stay)\b|"
+    r"\bwent up to\b|\bplastic wrap\b|\bgrill\b.{0,15}\bflare|\bflare[- ]?ups?\b.{0,15}\bgrill\b|"
     r"\bfire (?:pit|island|cider|alarm|department|code|drill)\b|\bfired\b|\bfire (?:the|that|those|my|this|table|two|one|\d)\b|"
     r"\bflames?\b.{0,15}\b(?:high|low|medium|blue|too|down|up|enough|setting|size)\b(?!.{0,10}(?:cabinet|hood|ceiling))|"
     r"\b(?:arms?|mouth|tongue|legs?|shoulders?|lips?)\b.{0,12}\bon fire\b|"
-    r"\b(?:is|are|was|straight|pure) (?:straight |pure |so |gonna be |going to be )?fire\b(?! (?:in|on|under|behind|coming|everywhere|now))|\bi'?m on fire (?:today|tonight)\b",
+    r"(?<!there )\b(?:is|are|was|straight|pure) (?:straight |pure |so |gonna be |going to be )?fire\b(?! (?:in|on|under|behind|coming|everywhere|now))|\bi'?m on fire (?:today|tonight)\b",
     re.IGNORECASE,
 )
 _FIRE_SURE = _any(
-    r"(?<!arms are )(?<!arm is )(?<!mouth is )(?<!tongue is )(?<!mouth's )\bon fire\b(?! (?:today|tonight))", r"\bcaught\b.{0,8}\bfire\b", r"\bin flames\b", r"\bgr\w+e fire", r"\bout of control\b", r"\bspreading\b", r"\bcurtains?\b", r"\bshooting\b"
+    r"(?<!arms are )(?<!arm is )(?<!mouth is )(?<!tongue is )(?<!mouth's )\bon fire\b(?! (?:today|tonight))", r"\bcaught\b.{0,8}\bfire\b", r"\bin flames\b", r"\bgr\w+e fire", r"\bout of control\b", r"\bfires? (?:is |s )?spreading\b", r"\bspread(?:s|ing)? to\b|\bstop burning\b|\bstill burning\b", r"\bcurtains?\b", r"\bshooting\b"
 )
 _CLOSED_DOOR = re.compile(
     r"^(?!.*\b(?:mitts?|gloves?|towels?|rags?|next to|near|beside|by the|above|on top|behind|under|stove ?top|pan|skillet|pot|counter|cabinets?)\b)"
@@ -268,23 +274,15 @@ _CLOSED_DOOR = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 _FIRE_BIG = _any(
+    r"\b(?:outlet|socket|wir\w+|electrical|trash|garbage|rubbish|bin|towels?|mitts?|paper|rugs?|furniture|floor|counter|hood|vent|house|building|room|hallway|yard|grass)\b",
+    r"\b(?:trapped|wheelchair|smell gas|gas leak)\b|\bcan'?t (?:get|go) out\b|\bcant (?:get|go) out\b",
+    r"\b(?:threw|poured|put|used|dumped|sprayed)\b.{0,15}\b(?:water|flour)\b(?! on\?)",
     r"\bspread\w*|\bout of control\b|\bgetting (?:bigger|worse|higher)\b|\bgrowing\b|\bbigger\b",
     r"\b(?:ceiling|cabinets?|curtains?|walls?|whole kitchen|everywhere|the hood)\b",
     r"\bwon'?t go out\b|\bcan'?t put it out\b|\bnot going out\b",
 )
-# Only a plain statement counts. A question, or any sign of flames, smoke, water or flour, does not.
-_FIRE_IS_OUT = _any(
-    r"\b(?:fire|flames?)(?:'s| is| are| has| have)? (?:\w+ ){0,2}?(?:out|gone|dead|stopped|died)\b(?! (?:of|from|the))",
-    r"\bit(?:'?s| is| went| has gone) (?:\w+ )?(?:out|stopped)\b(?! (?:of|from|on|to|the))|^(?:all |ok(?:ay)? |yes |yep )*out(?: now)?[.! ]*$",
-    r"\bput (?:it|the fire|the flames|them) out\b|\bno (?:more )?(?:flames?|fire)\b(?! (?:extinguisher|department|blanket|alarm|exit))|\b(?:not|isn'?t|stopped|quit) (?:burning|on fire)\b",
-    r"\bnothing (?:is )?burning (?:any ?more|now)\b|\bsmothered it\b|\blids?(?:'s| is)? (?:\w+ )?(?:on|over)\b|\b(?:put|got|slid|have) (?:the |a )?(?:metal )?lid (?:on|over)\b|\b(?:it'?s|is|i) covered\b|\bcovered it\b",
-    r"\b(?:door|oven|microwave)(?:'s| is) (?:shut|closed|off)\b.{0,30}\b(?:out|gone|stopped)\b",
-)
-_FIRE_IS_NOT_OUT = _any(
-    r"\?|^(?:should|can|could|is|are|do|does|did|what|how|where|why|when|will|would|if)\b|\bwhat (?:do|now)\b",
-    r"\b(?:water|flour|smoke|smoking|still|won'?t|wont|can'?t|cant|cannot|again|worse|spread\w*|higher|bigger|floor|help|almost|nearly|putting|getting|about to|going to|gonna|try\w*|trying to|not out|isn'?t out|"
-    r"not (?:gone|working)|don'?t|dont|no lid)\b",
-    r"\bflames?\b.{0,25}\b(?:coming|shooting|under|through|around|over)\b|\bout from\b",
+_ROOM = re.compile(
+    r"\b(?:curtains?|cabinets?|kitchen|room|house|building|pan|pot|oven|stove|walls?|ceiling|floor|towels?|counter|table|spreading)\b", re.IGNORECASE
 )
 _FIRE_WORSE = _any(
     r"\bstill (?:burning|on fire|going|flaming|there|lit)\b|\b(?:won'?t|wont|not|isn'?t|doesn'?t|can'?t|cant)\b.{0,15}\b(?:stop\w*|out|working|go out|going out|reach)\b(?! of)",
@@ -293,9 +291,9 @@ _FIRE_WORSE = _any(
     r"\b(?:lit|caught|started|burning|flared|back) (?:up )?again\b|\b(?:it'?s|came|is|are) back\b|\breignit\w*|\brelit\b",
 )
 _WE_ARE_OUT = re.compile(
-    r"\b(?:we|everyone|everybody|i|all)(?:'re| are|'m| am|'s| is| got| went| made it)? (?:\w+ ){0,2}?(?:out|outside)\b(?! of (?!the (?:house|kitchen|building|restaurant|truck)))", re.IGNORECASE
+    r"\b(?:we|everyone|everybody|i)(?: are|'re| is|'s| am|'m| got| went| made it)? (?:(?:all|now|both|already|safely) )?outside\b|"
+    r"\b(?:we|everyone|everybody)(?: are|'re| is|'s| got| made it)? (?:all )?out\b(?! of (?:\w+ )?(?:eggs?|oil|milk|butter|lids?))", re.IGNORECASE
 )
-_LID_QUESTION = re.compile(r"\b(?:lid|door|cover|pan|pot|oven|microwave)\b.{0,30}\b(?:off|open|move|lift|up|clean|sink|outside|remove)\b|\b(?:open|lift|move|remove|take|carry)\b.{0,25}\b(?:lid|door|pan|pot|cover)\b", re.IGNORECASE)
 
 _LEFT_OUT = _any(
     r"\b(?:left|leave|leaving|sat|sitting|sits|sit|been|forgot|stood|kept|was|thaw\w*|defrost\w*)\b.{0,70}"
@@ -411,46 +409,63 @@ def _doneness_answer(text: str) -> str:
     return kinds[0] if len(kinds) == 1 else ANY_MEAT
 
 
-_EMERGENCIES = {"fire", "fire-escape", "fire-out", "reaction", "choking", "clothes-on-fire"}
+_FIRES = {"fire", "fire-door", "fire-out", "fire-escape"}
+_EMERGENCIES = _FIRES | {"clothes-on-fire", "choking", "reaction"}
+_REPEATS = {
+    "fire": FIRE,
+    "fire-door": FIRE_CLOSED_DOOR,
+    "fire-out": FIRE_OUT,
+    "fire-escape": FIRE_ESCAPE,
+    "clothes-on-fire": CLOTHES_ON_FIRE,
+    "choking": CHOKING,
+    "reaction": REACTION_WAIT,
+}
+
+
+def _emergency_topic(text: str, last_topic: str | None) -> str | None:
+    """Which emergency this is, or None. Once one starts, it never turns into None here."""
+    held = last_topic if last_topic in _EMERGENCIES else None
+    fire = bool(_FIRE_WORDS.search(text)) and bool(_FIRE_SURE.search(text) or not _NOT_A_FIRE.search(text))
+    if re.search(r"\bhow (?:do|can|to)\b.{0,12}\b(?:avoid|prevent)\b|\bburning hot\b|\bwent up in (?:price|temp\w*)\b", text, re.IGNORECASE):
+        fire = False
+    kitchen_talk = bool(_NOT_AN_EMERGENCY.search(text))
+    clothes = bool(_CLOTHES_ON_FIRE.search(text)) and not (kitchen_talk and not fire)
+    choking = bool(_CHOKING.search(text)) and not kitchen_talk
+    reaction = bool(_REACTION.search(text)) and not kitchen_talk
+
+    if clothes:
+        return "clothes-on-fire"
+    if held == "fire-escape":
+        return held
+    if held == "clothes-on-fire" and not (fire and _ROOM.search(text)):
+        return held  # "Still burning" is the person. Only a burning thing or room moves it on.
+    if held in _FIRES or fire:
+        if held in {"fire", "fire-door"} and _SAYS_FIRE_OUT.fullmatch(_plain(text)):
+            return "fire-out"
+        # A fire and a person in danger, a fire that grew, or people already leaving: everyone gets out.
+        person = choking or reaction or (held is not None and held not in _FIRES)
+        worse = _FIRE_BIG.search(text) or (held == "fire-out" and fire) or (held in _FIRES and (_FIRE_WORSE.search(text) or _WE_ARE_OUT.search(text)))
+        if person or worse:
+            return "fire-escape"
+        return held or ("fire-door" if _CLOSED_DOOR.search(text) else "fire")
+    if choking:
+        return "choking"
+    if held == "choking":  # "Can't breathe" is still choking. Swelling or hives are not.
+        return "reaction" if reaction and re.search(r"\bswell|\bswollen|\bhives\b|\bal+erg", text, re.IGNORECASE) else held
+    return "reaction" if held == "reaction" or reaction else None
 
 
 def _emergency(text: str, last_topic: str | None) -> SafetyAnswer | None:
     """The answer while someone is in danger, or None when nobody is."""
-    if _emergency_is_over(text, last_topic):
+    held = last_topic in _EMERGENCIES
+    if held and _SAYS_ALL_SAFE.fullmatch(_plain(text)):
+        return SafetyAnswer("all-safe", ALL_SAFE)
+    topic = _emergency_topic(text, last_topic)
+    if topic is None:
         return None
-    fire = bool(_FIRE.search(text)) and bool(_FIRE_SURE.search(text) or not _NOT_A_FIRE.search(text))
-
-    if last_topic == "fire-escape":
-        return SafetyAnswer("fire-escape", FIRE_STAY_OUT)
-    if _CLOTHES_ON_FIRE.search(text) or last_topic == "clothes-on-fire":
-        return SafetyAnswer("clothes-on-fire", CLOTHES_ON_FIRE)
-    if last_topic == "fire":
-        if _WE_ARE_OUT.search(text) and not re.search(r"\bno more flames?\b", text, re.IGNORECASE):
-            return SafetyAnswer("fire-escape", FIRE_STAY_OUT)
-        if _FIRE_WORSE.search(text) or _FIRE_BIG.search(text) or _REACTION.search(text):
-            return SafetyAnswer("fire-escape", FIRE_ESCAPE)
-        if _FIRE_IS_OUT.search(text) and not _FIRE_IS_NOT_OUT.search(text):
-            return SafetyAnswer("fire-out", FIRE_OUT)
-        return SafetyAnswer("fire", FIRE_CLOSED_DOOR if fire and _CLOSED_DOOR.search(text) else FIRE)
-    if last_topic == "fire-out":
-        if _FIRE_WORSE.search(text):
-            return SafetyAnswer("fire-escape", FIRE_ESCAPE)
-        if _LID_QUESTION.search(text) or (_FIRE_IS_OUT.search(text) and not _FIRE_IS_NOT_OUT.search(text)):
-            return SafetyAnswer("fire-out", FIRE_OUT)
-    if fire:
-        if _FIRE_BIG.search(text) or _REACTION.search(text):
-            return SafetyAnswer("fire-escape", FIRE_ESCAPE)
-        return SafetyAnswer("fire", FIRE_CLOSED_DOOR if _CLOSED_DOOR.search(text) else FIRE)
-
-    if last_topic == "choking" and _CHOKING_IS_OVER.search(text):
-        return SafetyAnswer("choking-over", CHOKING_OVER)
-    if last_topic == "choking" or _CHOKING.search(text):
-        return SafetyAnswer("choking", CHOKING)
-    if last_topic == "reaction":
-        return SafetyAnswer("reaction", REACTION_WAIT)
-    if _REACTION.search(text):
-        return SafetyAnswer("reaction", REACTION)
-    return None
+    if topic == "reaction" and last_topic != "reaction":
+        return SafetyAnswer(topic, REACTION + (HOLD if held else ""))
+    return SafetyAnswer(topic, _REPEATS[topic] + (HOLD if held else ""))
 
 
 def safety_answer(message: str, last_topic: str | None = None) -> SafetyAnswer | None:
@@ -463,7 +478,7 @@ def safety_answer(message: str, last_topic: str | None = None) -> SafetyAnswer |
     # An emergency holds, even when the cook changes steps or asks about something else.
     if emergency := _emergency(text, last_topic):
         return emergency
-    if step_change or _emergency_is_over(text, last_topic):
+    if step_change:
         return None  # The website sent a step change itself. Its words are the recipe's, not a question.
 
     if _ALLERGY.search(text):
@@ -552,6 +567,8 @@ _CANNOT_SEE = re.compile(r"\b(?:can't|cannot|can not|don't|do not|unable to|neve
 _WATER_ON_FIRE = re.compile(r"\bwater\b", re.IGNORECASE)
 _FIRE_TALK = re.compile(r"\b(?:fires?|flam(?:es?|ing)|burning (?:oil|grease|pan)|blaze)\b", re.IGNORECASE)
 _BAD_FIRE_ADVICE = _any(
+    r"\b(?:carry|take|move|run) the (?:pan|pot) (?:outside|outdoors|to the sink while)\b|\bsmother\b.{0,20}\b(?:wet|towel)\b|\b(?:butter|oil|ice)\b.{0,12}\bon (?:the|your|a) burn\b",
+    r"\bbaby\b.{0,20}\bbelly thrusts?\b|\binto (?:the|his|her|their) throat\b",
     r"\b(?:blow|fan|fanning)\b.{0,30}\b(?:flames?|fire)\b|\b(?:milk|juice|wine|broth|stock)\b.{0,20}\b(?:burning|fire|flames?)\b|\b(?:lift|open|remove)\b.{0,12}\b(?:lid|door)\b.{0,50}\b(?:fire|flames?)\b",
     r"\bwater\b.{0,40}\bput (?:it|them|the \w+) out\b|\b(?:flour|sugar|baking powder)\b.{0,30}\b(?:on|at|over|onto) (?:the |a |any )?(?:grease )?(?:fire|flames?)\b",
     r"\b(?:carry|move|take|bring|run|throw)\b.{0,15}\b(?:burning|flaming)\b|\b(?:burning|flaming) (?:pan|pot|oil)\b.{0,20}\b(?:outside|sink)\b",

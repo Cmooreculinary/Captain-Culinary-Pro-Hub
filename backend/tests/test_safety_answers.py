@@ -65,18 +65,36 @@ def test_risky_questions_never_reach_a_model(label: str) -> None:
 
 
 def test_fires_and_reactions_get_the_emergency_answer() -> None:
-    assert [q for q in PHRASES["fire"] if topic(q) not in {"fire", "fire-escape", "clothes-on-fire"}] == []
+    assert [q for q in PHRASES["fire"] if topic(q) not in {"fire", "fire-escape", "fire-door", "clothes-on-fire"}] == []
     assert [q for q in PHRASES["reaction"] if topic(q) not in {"reaction", "choking"}] == []
 
 
-def test_emergency_follow_ups() -> None:
+EMERGENCIES = ("fire", "fire-door", "fire-out", "fire-escape", "clothes-on-fire", "choking", "reaction")
+
+
+@pytest.mark.parametrize("last", EMERGENCIES)
+def test_only_the_exact_words_end_an_emergency(last: str) -> None:
+    """Every saved phrase, 1,700 of them, plus the ones testers used to break an earlier version."""
+    for message in [phrase for phrases in PHRASES.values() for phrase in phrases] + [STEP, ""]:
+        answer = safety_answer(message, last)
+        assert answer is not None and answer.topic in EMERGENCIES, message
+        assert answer.text.endswith(safety.HOLD) and "911" in answer.text, message
+    for message in ("everyone is safe", "Everyone is safe now, Cap!", "false alarm", "ok false alarm, everything is fine now",
+                    "it was a false alarm, sorry", "we are all safe"):
+        assert safety_answer(message, last).text == safety.ALL_SAFE, message
+    assert safety_answer(STEP, "all-safe") is None and safety_answer("ok", "all-safe") is None
+
+
+def test_only_a_plain_message_counts_as_the_fire_being_out() -> None:
+    assert [q for q in PHRASES["after_fire_not_out"] + PHRASES["breaks_fire"] if topic(q, "fire") not in {"fire", "fire-escape", "fire-door", "clothes-on-fire"}] == []
+    for message in ("the lid is on", "ok the lid is on", "it's out", "its out now", "The fire is out!", "fire's out thank god",
+                    "lid's on", "the lid is on and the flames are gone", "I put the lid on", "I put it out", "no more flames"):
+        assert topic(message, "fire") == "fire-out", message
+    assert topic("is it out?", "fire") == "fire"
+
+
+def test_what_is_burning_or_who_is_hurt_decides_the_answer() -> None:
     assert [q for q in PHRASES["clothes_fire"] if topic(q) != "clothes-on-fire"] == []
-    assert [q for q in PHRASES["after_fire_not_out"] if topic(q, "fire") not in {"fire", "fire-escape"}] == []
-    assert [q for q in PHRASES["after_escape"] if topic(q, "fire-escape") != "fire-escape"] == []
-    assert [q for q in PHRASES["after_reaction"] if topic(q, "reaction") not in {"reaction", "choking"}] == []
-    assert [q for q in PHRASES["after_fire_out"] if topic(q, "fire") != "fire-out"] == []
-    # Missing one of these only repeats the emergency answer, so a few may be missed.
-    assert len([q for q in PHRASES["false_alarm"] if topic(q, "fire") and topic(q, "reaction")]) <= 3
 
 
 def test_ordinary_cooking_talk_still_reaches_the_model() -> None:
@@ -104,113 +122,40 @@ def test_the_recipe_text_the_website_adds_is_not_a_question() -> None:
 STEP = 'I am on step 4 of 9 of "Eggs". My screen says: Cook the eggs. Coach me on this one step only.'
 
 
-@pytest.mark.parametrize("message", ["the lid is on", "it's out", "ok it's out now", "no more flames", "fire is out, no flames",
-                                     "the lid is on and it's not burning anymore", "I put the lid on", "the flames are gone"])
-def test_only_a_plain_statement_ends_a_fire(message: str) -> None:
-    assert safety_answer(message, "fire").text == safety.FIRE_OUT
-
-
-@pytest.mark.parametrize("message", ["should I throw water on it?", "I poured water on it", "I threw flour on it", "is flour ok?",
-                                     "flames are coming out from under the lid", "flames shooting out", "smoke is pouring out",
-                                     "yes it's burning higher", "the burner is on", "it's on the floor now", "ok what do I do",
-                                     "it's still burning", "the lid is on but it won't stop", "what about my egg", "ok", "yes",
-                                     "where do I find a lid", "can I carry the pan out", STEP])
-def test_nothing_else_ends_a_fire(message: str) -> None:
-    assert topic(message, "fire") in {"fire", "fire-escape"}
-
-
-@pytest.mark.parametrize("message", ["ok we are out, what now", "everyone is out, can I go back in?", "yes", "the fire looks out",
-                                     "what about my egg", STEP])
-def test_people_who_got_out_are_told_to_stay_out(message: str) -> None:
-    assert safety_answer(message, "fire-escape").text == safety.FIRE_STAY_OUT
-
-
-def test_after_a_fire_is_out() -> None:
-    assert safety_answer("it lit again", "fire-out").text == safety.FIRE_ESCAPE
-    assert safety_answer("can I take the lid off yet?", "fire-out").text == safety.FIRE_OUT
-    assert safety_answer("we got out of the house", "fire").text == safety.FIRE_STAY_OUT
-
-
-@pytest.mark.parametrize("message", ["what now?", "it's getting worse", "I don't have a pen", "should I give her Benadryl instead?",
-                                     "she says she feels fine now, keep going?", STEP])
-def test_a_reaction_is_not_forgotten(message: str) -> None:
-    assert safety_answer(message, "reaction").text == safety.REACTION_WAIT
-
-
-def test_choking_has_its_own_answer_until_it_is_over() -> None:
-    assert safety_answer("he is choking on steak").text == safety.CHOKING
-    assert safety_answer("he still can't breathe", "choking").text == safety.CHOKING
-    assert safety_answer("it came out", "choking").text == safety.CHOKING_OVER
-    assert safety_answer(STEP, "choking").text == safety.CHOKING
-
-
-def test_the_emergency_matches_what_is_burning() -> None:
-    assert safety_answer("my sleeve caught fire").text == safety.CLOTHES_ON_FIRE
-    assert safety_answer("my hair is on fire").text == safety.CLOTHES_ON_FIRE
-    assert safety_answer("I can't breathe, the kitchen is on fire").text == safety.FIRE_ESCAPE
-    for message in ("My oven mitt is on fire", "The towel next to the oven is on fire", "Pan on the stovetop above the oven is on fire"):
-        assert safety_answer(message).text == safety.FIRE
-    assert safety_answer("I'm on fire today, great knife work") is None
-
-
-@pytest.mark.parametrize("last", ["fire", "fire-escape", "reaction", "choking", "clothes-on-fire"])
-def test_a_false_alarm_lets_cooking_go_on(last: str) -> None:
-    assert safety_answer("false alarm", last) is None
-    assert safety_answer("no fire, the onions just stuck", "fire") is None
-    assert safety_answer("The onions caught a little on the bottom, scrape them?") is None
-
-
-@pytest.mark.parametrize(("last", "message"), [
-    ("fire", "nobody is hurt but the fire is spreading"),
-    ("fire", "no one is hurt, what do I do"),
-    ("fire", "this is not a false alarm"),
-    ("fire", "the fire department is not here yet"),
-    ("fire", "firefighters said stay out"),
-    ("fire", "is it a false alarm?"),
-    ("fire", "there is no fire extinguisher"),
-    ("fire", "I'm not joking"),
-    ("fire", "no fire department near me"),
-    ("fire-escape", "there is no fire now, can I go back in"),
-    ("fire-escape", "no fire anymore"),
-    ("fire-escape", "fire department isn't here"),
-    ("fire-escape", "when will the firefighters be here?"),
-    ("fire-escape", "nobody is hurt"),
-    ("fire-escape", "the fire crew said wait"),
-    ("fire-escape", "fire's not that big, not a fire to worry about"),
-    ("fire-escape", "firefighters are here"),
-    ("reaction", "the ambulance is not here yet"),
-    ("reaction", "is it a false alarm?"),
-    ("reaction", "nobody is sick but her"),
-    ("reaction", "paramedics said keep her lying down"),
-    ("reaction", "when will the ambulance get here"),
-    ("reaction", "there's no reaction to the pen"),
-    ("choking", "it's not coming out"),
-    ("choking", "is he breathing?"),
-    ("choking", "it came out but he's not breathing"),
-    ("choking", "he can't talk"),
-    ("choking", "false alarm? he is blue"),
+@pytest.mark.parametrize(("messages", "expected"), [
+    (["my pan is on fire", "it's spreading"], safety.FIRE_ESCAPE),
+    (["my pan is on fire", "I poured water on it"], safety.FIRE_ESCAPE),
+    (["my pan is on fire", "I can't get out"], safety.FIRE_ESCAPE),
+    (["my pan is on fire", "the lid is on", "it came back"], safety.FIRE_ESCAPE),
+    (["my pan is on fire", "the lid is on", STEP], safety.FIRE_OUT),
+    (["my pan is on fire", "the lid is on", "can I take it to the sink"], safety.FIRE_OUT),
+    (["my pan is on fire", "how do I put it out"], safety.FIRE),
+    (["the oven is on fire", "what do I do"], safety.FIRE_CLOSED_DOOR),
+    (["the kitchen is on fire and it's spreading", "my shirt is on fire"], safety.CLOTHES_ON_FIRE),
+    (["my shirt is on fire", "the curtains are on fire"], safety.FIRE_ESCAPE),
+    (["I can't breathe, the kitchen is on fire"], safety.FIRE_ESCAPE),
+    (["my son is choking", "the pan is on fire", "it's out"], safety.FIRE_ESCAPE),
+    (["my son is choking", "it came out", "he is limp"], safety.CHOKING),
+    (["my son is choking", "he can't breathe"], safety.CHOKING),
+    (["she is having an allergic reaction", "she feels better, keep going?"], safety.REACTION_WAIT),
+    (["the oven is on fire", "it's out", "I opened it and there is fire"], safety.FIRE_ESCAPE),
+    (["my shirt catched fire", "she is still burning", "the flames are not going out"], safety.CLOTHES_ON_FIRE),
+    (["I ate a nut and my mouth is itchy"], safety.REACTION),
+    (["my sleeve caught fire", "my arm is burned"], safety.CLOTHES_ON_FIRE),
 ])
-def test_doubt_never_ends_an_emergency(last: str, message: str) -> None:
-    assert topic(message, last) in {"fire", "fire-escape", "reaction", "choking"}
+def test_conversations_in_an_emergency(messages: list[str], expected: str) -> None:
+    last = None
+    for message in messages:
+        answer = safety_answer(message, last)
+        last = answer.topic
+    assert answer.text.removesuffix(safety.HOLD) == expected
 
 
-@pytest.mark.parametrize(("last", "message"), [
-    ("fire", "false alarm"),
-    ("fire", "there was never a fire"),
-    ("fire", "no fire, the onions just stuck"),
-    ("fire", "I was joking"),
-    ("fire-escape", "false alarm"),
-    ("fire-escape", "firefighters said we can go back in"),
-    ("fire-escape", "the fire department cleared the house"),
-    ("reaction", "false alarm"),
-    ("reaction", "she's not having a reaction, she was joking"),
-    ("reaction", "the paramedics took her to hospital"),
-    ("reaction", "just kidding"),
-    ("clothes-on-fire", "false alarm"),
-    ("clothes-on-fire", "nobody is hurt"),
-])
-def test_a_plain_statement_ends_an_emergency(last: str, message: str) -> None:
-    assert topic(message, last) is None
+def test_kitchen_talk_that_only_sounds_like_an_emergency() -> None:
+    for message in ("The onions caught a little on the bottom, scrape them?", "I'm on fire today, great knife work", "food is stuck to my pan",
+                    "are grapes a choking hazard", "my cake collapsed", "my sleeve caught on the pan handle", "the oil went up to 375",
+                    "how do I prevent a grease fire", "the onions make my eyes puffy", "where do I keep the fire extinguisher"):
+        assert topic(message) not in EMERGENCIES, message
 
 
 def test_leftovers_use_their_own_number() -> None:
@@ -355,7 +300,7 @@ def test_the_live_coach_answers_without_the_model_or_the_daily_limit() -> None:
         for _ in range(3):
             assert ask(websocket, "Is my chicken done?") == safety.POULTRY
         assert ask(websocket, "grease fire!!") == safety.FIRE
-        assert ask(websocket, "ok the lid is on") == safety.FIRE_OUT
+        assert ask(websocket, "ok the lid is on") == safety.FIRE_OUT + safety.HOLD
     assert len(agent.seen) == 1
 
 
@@ -374,10 +319,12 @@ def test_changing_steps_during_a_fire_keeps_the_fire_answer() -> None:
     with session(agent) as websocket:
         websocket.receive_json()
         ask(websocket, "my pan is on fire")
-        assert ask(websocket, STEP) == safety.FIRE
-        assert ask(websocket, "what about my egg") == safety.FIRE
-        assert ask(websocket, "the fire is out") == safety.FIRE_OUT
-    assert agent.seen == []
+        assert ask(websocket, STEP) == safety.FIRE + safety.HOLD
+        assert ask(websocket, "what about my egg") == safety.FIRE + safety.HOLD
+        assert ask(websocket, "the fire is out") == safety.FIRE_OUT + safety.HOLD
+        assert ask(websocket, "everyone is safe") == safety.ALL_SAFE
+        assert agent.seen == []
+        assert ask(websocket, "Start") == "Wash your hands."
 
 
 def test_json_nested_thousands_deep_does_not_end_the_session() -> None:
