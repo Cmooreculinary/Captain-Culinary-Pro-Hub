@@ -230,7 +230,7 @@ def create_app(
             while True:
                 try:
                     event = await websocket.receive_json()
-                except (ValueError, KeyError):
+                except (ValueError, KeyError, RecursionError):  # RecursionError: JSON nested thousands deep.
                     event = None
                 if not isinstance(event, dict):
                     await send({"type": "error", "code": "bad-message", "message": "That message could not be read"})
