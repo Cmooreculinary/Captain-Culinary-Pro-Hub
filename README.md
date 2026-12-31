@@ -26,6 +26,26 @@ active provider and model. Both providers implement the same
 `AgentRuntimeAdapter` protocol (`backend/app/contracts.py`), so the coaching
 loop never knows or cares which brain is plugged in.
 
+**The offline model is for local testing, not for customers.** In a safety test on 2026-12-30 the default,
+`qwen3:1.7b`, gave unsafe answers about doneness, allergies and a grease fire. Fixed answers in
+`backend/app/safety.py` now cover those questions for every model, but this model still coaches badly on the rest.
+Before customers use any model, run `python scripts/ask_safety_questions.py` in `backend/` and read the answers.
+
+## Usage limits
+
+Set in `backend/.env`. Each takes a whole number; `0` means no limit.
+
+| Setting | Default | What it limits |
+|---|---|---|
+| `COACH_USER_DAILY_REPLIES` | 100 (no limit with `ollama`) | Live replies per user per UTC day |
+| `COACH_TOTAL_DAILY_REPLIES` | 300 (no limit with `ollama`) | Live replies for everyone per UTC day |
+| `COACH_MAX_SOCKETS_PER_USER` | 3 | Coaching screens one user can have open |
+
+With `claude` and a public site in `CORS_ORIGINS`, the total limit cannot be
+`0`. Counts are held in memory, so they reset when the server restarts and are
+kept per server process. They do not replace a spend limit in the Anthropic
+console. Without sign-in, everyone counts as one local user.
+
 ## Safety boundary — unchanged
 
 The safety invariants are identical no matter which provider runs:
@@ -175,7 +195,7 @@ with: `/plugin install document-skills@anthropic-agent-skills`.
 
 ## Safety and data boundary
 
-This engine has no tenant isolation, usage limits, persistent memory,
+This engine has no tenant isolation, persistent memory,
 progress records, tool execution, or safety certification. It binds to
 localhost in the documented commands. On localhost the coach needs no sign-in.
 When `CORS_ORIGINS` lists a public site, the backend refuses to start without

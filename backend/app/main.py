@@ -15,7 +15,9 @@ from .auth import AuthError, TokenVerifier, create_token_verifier
 from .command import CommandManifest, build_command_manifest
 from .config import Settings
 from .contracts import AgentRuntimeAdapter
-from .session import CameraFrameMetadata, CoachSession
+from .safety import SafetyAnswer, guard_reply, safety_answer
+from .session import CameraFrameMetadata, CoachSession, trim_history
+from .usage import UsageGuard
 
 
 AUTH_TIMEOUT_SECONDS = 10
@@ -51,8 +53,8 @@ def _decode_camera_frame(data_url: str, max_bytes: int) -> tuple[str, bytes]:
     return mime_type, payload
 
 
-async def _authenticate(websocket: WebSocket, verifier: TokenVerifier) -> None:
-    """Require a valid sign-in token as the first message, or raise AuthError.
+async def _authenticate(websocket: WebSocket, verifier: TokenVerifier) -> str:
+    """Require a valid sign-in token as the first message and return the user's id, or raise AuthError.
 
     The token travels in a message because URLs, unlike messages, end up in access logs.
     """
@@ -64,7 +66,7 @@ async def _authenticate(websocket: WebSocket, verifier: TokenVerifier) -> None:
         raise AuthError("The first message must be a sign-in token") from exc
     if not isinstance(event, dict) or event.get("type") != "auth" or not isinstance(event.get("token"), str):
         raise AuthError("The first message must be a sign-in token")
-    await verifier.verify(event["token"])
+    return await verifier.verify(event["token"])
 
 
 def create_app(
@@ -75,6 +77,11 @@ def create_app(
     resolved_settings = settings or Settings.from_env()
     runtime = agent_runtime or create_agent_runtime(resolved_settings)
     verifier = token_verifier or create_token_verifier(resolved_settings)
+    usage = UsageGuard(
+        resolved_settings.coach_user_daily_replies,
+        resolved_settings.coach_total_daily_replies,
+        resolved_settings.coach_max_sockets_per_user,
+    )
 
     @asynccontextmanager
     async def lifespan(application: FastAPI):
@@ -125,9 +132,10 @@ def create_app(
             return
 
         await websocket.accept()
+        user_id = "local"
         if verifier is not None:
             try:
-                await _authenticate(websocket, verifier)
+                user_id = await _authenticate(websocket, verifier)
             except AuthError:
                 await websocket.send_json(
                     {"type": "error", "code": "auth-required", "message": "Sign in to cook with Cap"}
@@ -136,6 +144,16 @@ def create_app(
                 return
             except WebSocketDisconnect:
                 return
+        if not usage.open_socket(user_id):
+            await websocket.send_json(
+                {
+                    "type": "error",
+                    "code": "too-many-sessions",
+                    "message": "Cap is already open on your other screens. Close one, then try again.",
+                }
+            )
+            await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Too many sessions")
+            return
         session = CoachSession(session_id=session_id)
         send_lock = asyncio.Lock()
 
@@ -143,12 +161,13 @@ def create_app(
             async with send_lock:
                 await websocket.send_json(event)
 
-        async def run_reply(text: str, generation: int) -> None:
+        async def stream_to_client(text: str, generation: int) -> None:
             session.history.append({"role": "user", "content": text})
+            trim_history(session.history)
             chunks: list[str] = []
             await send({"type": "assistant-start", "generation": generation})
             try:
-                async for chunk in runtime.stream_reply(tuple(session.history)):
+                async for chunk in guard_reply(runtime.stream_reply(tuple(session.history))):
                     if generation != session.generation:
                         return
                     chunks.append(chunk)
@@ -172,25 +191,50 @@ def create_app(
                             "message": "The coaching response failed unexpectedly",
                         }
                     )
+
+        async def send_safety_answer(text: str, answer: SafetyAnswer) -> None:
+            """Give the fixed answer. It stops any reply still running, costs nothing and has no daily limit."""
+            await session.interrupt()
+            session.generation += 1
+            session.safety_topic = answer.topic
+            session.history.append({"role": "user", "content": text})
+            session.history.append({"role": "assistant", "content": answer.text})
+            trim_history(session.history)
+            generation = session.generation
+            await send({"type": "assistant-start", "generation": generation})
+            await send({"type": "text-delta", "text": answer.text, "generation": generation})
+            await send({"type": "assistant-complete", "text": answer.text, "generation": generation})
+
+        async def run_reply(text: str, generation: int) -> None:
+            try:
+                await stream_to_client(text, generation)
+            except Exception:
+                pass  # Only a failed send gets here: the socket is gone, so there is no one to tell.
             finally:
                 current = asyncio.current_task()
                 if session.response_task is current:
                     session.response_task = None
 
-        await send(
-            {
-                "type": "ready",
-                "session_id": session_id,
-                "provider": runtime.provider,
-                "model": runtime.model,
-                "agent_configured": runtime.configured,
-                "camera_reasoning": False,
-            }
-        )
-
         try:
+            await send(
+                {
+                    "type": "ready",
+                    "session_id": session_id,
+                    "provider": runtime.provider,
+                    "model": runtime.model,
+                    "agent_configured": runtime.configured,
+                    "camera_reasoning": False,
+                }
+            )
+
             while True:
-                event = await websocket.receive_json()
+                try:
+                    event = await websocket.receive_json()
+                except (ValueError, KeyError, RecursionError):  # RecursionError: JSON nested thousands deep.
+                    event = None
+                if not isinstance(event, dict):
+                    await send({"type": "error", "code": "bad-message", "message": "That message could not be read"})
+                    continue
                 event_type = event.get("type")
 
                 if event_type == "heartbeat":
@@ -233,12 +277,16 @@ def create_app(
                     continue
 
                 if event_type == "text-input":
-                    text = str(event.get("text", "")).strip()
+                    # Broken characters would make every later reply in this session fail.
+                    text = str(event.get("text", "")).encode("utf-8", "replace").decode("utf-8").strip()
                     if not text:
                         await send({"type": "error", "code": "empty-input", "message": "Text input is required"})
                         continue
                     if len(text) > 4000:
                         await send({"type": "error", "code": "input-too-long", "message": "Text input exceeds 4000 characters"})
+                        continue
+                    if answer := safety_answer(text, session.safety_topic):
+                        await send_safety_answer(text, answer)
                         continue
                     if session.response_task is not None and not session.response_task.done():
                         await send(
@@ -249,12 +297,25 @@ def create_app(
                             }
                         )
                         continue
+                    if not usage.start_reply(user_id):
+                        await send(
+                            {
+                                "type": "error",
+                                "code": "daily-limit",
+                                "message": "That is all the live coaching for today, Chef. The written steps still work.",
+                            }
+                        )
+                        continue
+                    session.safety_topic = None
                     session.generation += 1
                     session.response_task = asyncio.create_task(run_reply(text, session.generation))
                     continue
 
                 await send({"type": "error", "code": "unknown-event", "message": "Unsupported event type"})
         except WebSocketDisconnect:
+            pass
+        finally:
+            usage.close_socket(user_id)
             await session.interrupt()
 
     return application

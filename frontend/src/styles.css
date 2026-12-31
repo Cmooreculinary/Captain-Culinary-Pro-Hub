@@ -79,3 +79,27 @@ button {
   border-radius: 999px;
   background: #f2930d;
 }
+
+/* The picture gives up height first, so the step text stays above the controls.
+   The floor keeps its Ingredients and Full Steps buttons in view. */
+.cook-hero {
+  max-height: max(4.5rem, calc(100dvh - 39rem));
+}
+
+@media (max-height: 740px) {
+  .cook-hero-icon {
+    visibility: hidden;
+  }
+
+  .cook-main {
+    gap: 0.75rem;
+  }
+
+  .cook-panel {
+    padding-bottom: 0.75rem;
+  }
+
+  .cook-row {
+    margin-bottom: 0.5rem;
+  }
+}

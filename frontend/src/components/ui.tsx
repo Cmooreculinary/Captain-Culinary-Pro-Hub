@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 
+import { coachAvailable } from "../coach";
+
 export function Icon({
   name,
   filled = false,
@@ -49,7 +51,7 @@ export function TabBar({
 export const discoverTabs = [
   { to: "/discover", icon: "explore", label: "Discovery" },
   { to: "/pantry", icon: "kitchen", label: "Pantry" },
-  { to: "/cook", icon: "smart_toy", label: "AI Chef" },
+  { to: "/cook", icon: "smart_toy", label: coachAvailable ? "AI Chef" : "Cook" },
   { to: "/path", icon: "person", label: "Profile" },
 ];
 

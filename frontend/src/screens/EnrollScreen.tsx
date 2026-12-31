@@ -1,12 +1,13 @@
 import { Link, useNavigate } from "react-router-dom";
 
+import { coachAvailable } from "../coach";
 import { Icon } from "../components/ui";
 import { media } from "../media";
 import { checkoutUrl, PRICE } from "../program";
 
 const perks = [
   ["restaurant", "All 16 weeks of the program"],
-  ["model_training", "Live coaching, one action at a time"],
+  ["model_training", coachAvailable ? "Live coaching, one action at a time" : "Written steps, one action at a time"],
 ];
 
 export function EnrollScreen() {

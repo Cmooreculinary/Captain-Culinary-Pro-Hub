@@ -6,7 +6,7 @@ from collections.abc import AsyncIterator, Sequence
 import anthropic
 import httpx
 
-from .config import PROTOTYPE_SYSTEM_PROMPT, Settings
+from .config import COACH_SYSTEM_PROMPT, Settings
 from .contracts import AgentRuntimeAdapter, ChatMessage
 
 
@@ -45,7 +45,7 @@ class ClaudeAgentRuntime:
             async with self._client.messages.stream(
                 model=self._settings.claude_model,
                 max_tokens=CLAUDE_MAX_REPLY_TOKENS,
-                system=PROTOTYPE_SYSTEM_PROMPT,
+                system=COACH_SYSTEM_PROMPT,
                 messages=[dict(message) for message in messages],
             ) as stream:
                 async for text in stream.text_stream:
@@ -107,7 +107,7 @@ class OllamaAgentRuntime:
             "think": self._settings.ollama_think,
             "options": {"num_ctx": self._settings.ollama_context_tokens},
             "messages": [
-                {"role": "system", "content": PROTOTYPE_SYSTEM_PROMPT},
+                {"role": "system", "content": COACH_SYSTEM_PROMPT},
                 *messages,
             ],
         }

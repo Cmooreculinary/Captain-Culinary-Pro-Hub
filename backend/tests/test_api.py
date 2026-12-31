@@ -19,9 +19,9 @@ class FakeAgent:
 
     async def stream_reply(self, messages: Sequence[ChatMessage]) -> AsyncIterator[str]:
         assert messages[-1]["content"] == "Start the egg test"
-        yield "Confirm your station "
+        yield "Confirm your station. "
         await asyncio.sleep(0)
-        yield "is clear."
+        yield "Is it clear?"
 
     async def close(self) -> None:
         return None
@@ -57,12 +57,12 @@ def test_health_and_streaming_exchange() -> None:
             assert websocket.receive_json()["type"] == "ready"
             websocket.send_json({"type": "text-input", "text": "Start the egg test"})
             assert websocket.receive_json()["type"] == "assistant-start"
-            assert websocket.receive_json()["text"] == "Confirm your station "
-            assert websocket.receive_json()["text"] == "is clear."
+            assert websocket.receive_json()["text"] == "Confirm your station. "
+            assert websocket.receive_json()["text"] == "Is it clear?"
             completed = websocket.receive_json()
             assert completed == {
                 "type": "assistant-complete",
-                "text": "Confirm your station is clear.",
+                "text": "Confirm your station. Is it clear?",
                 "generation": 1,
             }
 

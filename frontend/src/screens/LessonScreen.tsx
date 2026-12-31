@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
+import { coachAvailable } from "../coach";
 import { Quiz } from "../components/Quiz";
 import { Icon } from "../components/ui";
 import { media } from "../media";
@@ -36,7 +37,7 @@ export function LessonScreen() {
           <span className="inline-flex items-center gap-1"><Icon name="restaurant" className="text-primary" /> French</span>
         </div>
         <p className="mt-4 text-sm leading-relaxed text-text-secondary">
-          Precision cuts for the French kitchen. Safety first, then a consistent matchstick. Cap cannot see the board. Tell him what you see.
+          Precision cuts for the French kitchen. Safety first, then a consistent matchstick. Cap cannot see the board. {coachAvailable ? "Tell him what you see." : "Check your own sticks by eye."}
         </p>
       </div>
 
@@ -71,8 +72,14 @@ export function LessonScreen() {
       )}
       {tab === "Discussion" && (
         <section className="px-5 pt-5 text-sm text-text-secondary">
-          <p>Ask Cap on the live session. He answers from what you report, one action at a time.</p>
-          <Link to="/cook" className="mt-3 inline-block font-bold text-primary">Open live cooking</Link>
+          {coachAvailable ? (
+            <>
+              <p>Ask Cap on the live session. He answers from what you report, one action at a time.</p>
+              <Link to="/cook" className="mt-3 inline-block font-bold text-primary">Open live cooking</Link>
+            </>
+          ) : (
+            <p>Live questions to Cap are not switched on yet.</p>
+          )}
         </section>
       )}
 

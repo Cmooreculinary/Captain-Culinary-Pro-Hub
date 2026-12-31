@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
+import { coachAvailable } from "../coach";
 import { discoverTabs, Icon, TabBar } from "../components/ui";
 import { classes } from "../content/classes";
+import { findDishes } from "../content/dishes";
 import { masters } from "../content/masters";
 import { regions } from "../content/regions";
 import { recipes } from "../program";
@@ -15,6 +17,11 @@ const kitchen = [
 ];
 
 const filters = ["All", "Quick", "Dinner", "Asian"];
+
+function recipeNote(recipe: (typeof recipes)[number]) {
+  if (!coachAvailable && findDishes([recipe.id]).length === 0) return "No written steps yet";
+  return `${recipe.time} · ${recipe.level}`;
+}
 
 export function DiscoverScreen() {
   const navigate = useNavigate();
@@ -106,7 +113,7 @@ export function DiscoverScreen() {
               </div>
               <p className="mt-2 font-bold">{recipe.title}</p>
               <p className="text-xs text-text-secondary">
-                {recipe.time} · {recipe.level}
+                {recipeNote(recipe)}
               </p>
             </button>
           ))}
@@ -127,7 +134,7 @@ export function DiscoverScreen() {
               <img src={recipe.image} alt="" className="h-28 w-full rounded-2xl object-cover" />
               <p className="mt-2 text-sm font-bold">{recipe.title}</p>
               <p className="text-xs text-text-secondary">
-                {recipe.time} · {recipe.level}
+                {recipeNote(recipe)}
               </p>
             </button>
           ))}

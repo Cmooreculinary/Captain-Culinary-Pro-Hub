@@ -166,7 +166,7 @@ export const classes: CookingClass[] = [
       },
       {
         heading: "One idea, many kitchens",
-        body: "Other cooks build on the same idea. The Cajun trinity uses 2 parts onion, 1 part celery and 1 part bell pepper. It starts dishes like jambalaya. White mirepoix uses onion, celery, parsnip and leek in equal parts. It keeps pale stocks and sauces pale.",
+        body: "Other cooks build on the same idea. The Cajun trinity is onion, celery and bell pepper. Many cooks use 2 parts onion to 1 part celery and 1 part bell pepper, and others use equal parts. It starts dishes like jambalaya. White mirepoix uses onion, celery, parsnip and leek in equal parts. It keeps pale stocks and sauces pale.",
       },
     ],
     practice: [
@@ -290,7 +290,7 @@ export const classes: CookingClass[] = [
       },
       {
         heading: "Cooking temperatures",
-        body: "Your thermometer reading decides, not color. Poultry, including ground: 165°F. Ground beef and pork: 160°F. Whole cuts of beef, pork, veal and lamb: 145°F with a 3 minute rest. Fish: 145°F, or opaque flesh that separates easily with a fork. Egg dishes: 160°F. Leftovers and casseroles: 165°F. Cook clams and mussels until they open, and throw out any that stay shut.",
+        body: "Your thermometer reading decides, not color. Poultry, including ground: 165°F. Ground beef and pork: 160°F. Whole cuts of beef, pork, veal and lamb: 145°F with a 3 minute rest. Fish: 145°F, or opaque flesh that separates easily with a fork. Egg dishes: 160°F. Leftovers and casseroles: 165°F. Cook clams and mussels until they open, then keep boiling 3 to 5 more minutes, or steaming 4 to 9 more. Throw out any that stay shut.",
       },
       {
         heading: "Professional holding and cooling",
