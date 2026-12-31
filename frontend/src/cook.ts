@@ -10,7 +10,6 @@ export type VoiceCommand = "next" | "back";
 const commands: Record<string, VoiceCommand> = {
   next: "next",
   "next step": "next",
-  repeat: "back",
   "go back": "back",
   "last step": "back",
   rewind: "back",

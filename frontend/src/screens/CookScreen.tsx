@@ -51,6 +51,8 @@ export function CookScreen() {
   // Coach lines before this position belong to an earlier step.
   const [stepMark, setStepMark] = useState(0);
   const endsAtRef = useRef(0);
+  const mainRef = useRef<HTMLElement>(null);
+  const replyRef = useRef<HTMLParagraphElement>(null);
   const audioRef = useRef<AudioContext | null>(null);
   const speechRef = useRef<(transcript: string) => void>(() => undefined);
   const [sheet, setSheet] = useState<"more" | "ingredients" | "steps" | null>(null);
@@ -100,6 +102,14 @@ export function CookScreen() {
   coach.contextRef.current = stepContext(stepIndex + 1, steps.length, title ?? "the steak", step);
   const latestCoachLine = coach.entries.slice(stepMark).reverse().find((entry) => entry.role === "captain" || entry.role === "system");
   const liveText = coach.streamingText || latestCoachLine?.text;
+
+  // A new step starts at the top. Cap's reply then scrolls into view, since it may be a fire answer.
+  useEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+  }, [stepIndex]);
+  useEffect(() => {
+    replyRef.current?.scrollIntoView({ block: "nearest" });
+  }, [liveText]);
 
   const ingredients = useMemo(
     () =>
@@ -207,14 +217,14 @@ export function CookScreen() {
         </button>
       </header>
 
-      <main className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 pt-2 pb-64">
-        <div className={`relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-[#262018] ring-1 ring-white/5 ${step.seconds ? "min-h-48" : ""}`}>
+      <main ref={mainRef} className="cook-main flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pt-2 pb-4">
+        <div className={`cook-hero relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[2rem] bg-[#262018] ring-1 ring-white/5 ${step.seconds ? "min-h-48" : ""}`}>
           {coach.cameraActive ? (
             <video ref={coach.videoRef} className="h-full w-full object-cover" autoPlay muted playsInline />
           ) : image ? (
             <img src={image} alt="" className="h-full w-full object-cover" />
           ) : (
-            <span className="flex h-full items-start justify-center pt-4 text-primary/60">
+            <span className="cook-hero-icon flex h-full items-start justify-center pt-4 text-primary/60">
               <Icon name="restaurant" className="text-5xl" />
             </span>
           )}
@@ -251,6 +261,7 @@ export function CookScreen() {
           <h1 className="mb-1 text-lg font-bold text-primary">{title ?? step.title}</h1>
           {!dish?.chefTested && (dish || !recipe) && <p className="mb-1 text-sm text-amber-200">Not chef-tested yet</p>}
           <h3 className="text-3xl leading-[1.1] font-bold tracking-tight">{step.action}</h3>
+          <p className="mt-2 text-lg leading-relaxed text-[#cbb290]">{step.detail}</p>
           {step.seconds && <p className="mt-2 text-xs text-text-secondary">Keep this screen open. A locked phone may not ring.</p>}
         </div>
 
@@ -268,12 +279,13 @@ export function CookScreen() {
                   {!coachAvailable ? "Written steps" : coach.connection === "ready" ? "Line ready" : coach.connection}
                 </span>
               </div>
-              <p className="text-sm leading-snug text-gray-200">{liveText || step.insight}</p>
+              {/* The written line stays: it can carry a caution. */}
+              <p className="text-sm leading-snug text-gray-200">{step.insight}</p>
+              {liveText && <p ref={replyRef} className="mt-2 scroll-mb-4 text-sm leading-snug text-gray-200">{liveText}</p>}
               {coach.connection !== "ready" && <p className="mt-2 text-xs text-text-secondary">{coach.runtimeNote}</p>}
             </div>
           </div>
         </div>
-        <p className="text-lg leading-relaxed text-[#cbb290]">{step.detail}</p>
         <div className="sr-only" role="status" aria-live="assertive">
           {timeUp ? "Time is up" : ""}
         </div>
@@ -285,8 +297,8 @@ export function CookScreen() {
         </div>
       </main>
 
-      <div className="absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-background-dark via-background-dark/95 to-transparent px-6 pt-10 pb-6">
-        <form className="mb-4 flex items-center gap-2" onSubmit={coach.submit}>
+      <div className="cook-panel z-30 shrink-0 border-t border-white/10 bg-background-dark px-6 pt-3 pb-6">
+        <form className="cook-row mb-4 flex items-center gap-2" onSubmit={coach.submit}>
           <input
             id="coach-input"
             value={coach.input}
@@ -301,7 +313,7 @@ export function CookScreen() {
             Send
           </button>
         </form>
-        <div className="mb-4 flex justify-center">
+        <div className="cook-row mb-4 flex justify-center">
           <button type="button" className="flex items-center gap-3 rounded-full border border-primary/30 bg-[#262018]/80 px-6 py-3" onClick={listen}>
             <Icon name="mic" filled className="text-primary" />
             <span className="flex items-end gap-1" aria-hidden="true">

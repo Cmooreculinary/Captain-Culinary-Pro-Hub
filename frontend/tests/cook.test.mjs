@@ -23,8 +23,14 @@ test("whole-phrase voice commands move the screen", () => {
   for (const phrase of ["next", "Next step.", "NEXT STEP PLEASE!", "  next,  step "]) {
     assert.equal(cook.parseVoiceCommand(phrase), "next", phrase);
   }
-  for (const phrase of ["repeat", "Go back.", "last step", "Rewind!"]) {
+  for (const phrase of ["Go back.", "last step", "Rewind!"]) {
     assert.equal(cook.parseVoiceCommand(phrase), "back", phrase);
+  }
+});
+
+test("asking to repeat does not move the screen, so Cap answers it", () => {
+  for (const phrase of ["repeat", "Repeat.", "repeat please"]) {
+    assert.equal(cook.parseVoiceCommand(phrase), null, phrase);
   }
 });
 

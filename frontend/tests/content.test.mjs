@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { load } from "./load.mjs";
 
-const [content, program] = await load("/src/content/dishes.ts", "/src/program.ts");
+const [content, program, classes] = await load("/src/content/dishes.ts", "/src/program.ts", "/src/content/classes.ts");
 const recipes = [...content.dishes, { id: "steak", steps: program.steakSteps }];
 
 const text = (step) => `${step.action} ${step.detail}`;
@@ -144,5 +144,73 @@ test("a pot in the oven comes out before anyone stirs or probes it", () => {
   const { steps } = recipes.find((recipe) => recipe.id === "bourguignon");
   for (const fragment of ["Stir the mushrooms", "Take the temperature"]) {
     assert.equal(steps[index("bourguignon", fragment) - 1].action, "Lift the pot out of the oven.");
+  }
+});
+
+const stepsOf = (id) => recipes.find((recipe) => recipe.id === id).steps;
+
+test("food in the oven is lifted out before anyone checks, handles or serves it", () => {
+  const putsIn = /^(Move the covered pot into|Return the pot to|Roast |Bake |Slide .* into the oven|Set the puffs back in)/;
+  const takesOut = /^(Lift .* out of the oven|Move the hot skillet to the stovetop)/;
+  const needsItOut = /^(Take the temperature|Poke |Stir |Move the salmon|Lift portions|Let the cornbread|Cool the puffs)/;
+  for (const { id, steps } of recipes) {
+    let inOven = false;
+    steps.forEach((step, i) => {
+      if (takesOut.test(step.action)) inOven = false;
+      else if (putsIn.test(step.action)) inOven = true;
+      else assert.ok(!(inOven && needsItOut.test(step.action)), `${id}: step ${i + 1} while still in the oven`);
+    });
+    assert.equal(inOven, false, `${id}: food left in the oven`);
+  }
+});
+
+test("the lift out sits before the check, and the oven goes off only after it", () => {
+  for (const [id, check] of [["ginger-salmon", "Take the temperature"], ["baked-cod", "Take the temperature"], ["skillet-cornbread", "Poke a toothpick"]]) {
+    const i = index(id, check);
+    assert.match(stepsOf(id)[i - 1].action, /^Lift the \w+ out of the oven\.$/, id);
+    assert.match(stepsOf(id)[i - 1].detail, /dry oven mitts.*heatproof spot/, id);
+    assert.match(stepsOf(id)[i].detail, /goes back in/, id);
+    assert.ok(index(id, "Turn off the oven") > i, id);
+  }
+});
+
+test("a pot poured empty has its burner turned off before anything else", () => {
+  for (const [id, pour] of [["bechamel", "Pour in the warm milk"], ["veloute", "Pour in the stock"]]) {
+    const next = stepsOf(id)[index(id, pour) + 1];
+    assert.equal(next.action, "Turn off the burner.", id);
+    assert.match(next.detail, /empty/, id);
+  }
+});
+
+test("clams keep boiling after they open", () => {
+  const next = stepsOf("clam-chowder")[index("clam-chowder", "until the shells open") + 1];
+  assert.match(next.action, /boiling.*3 to 5 more minutes/);
+  assert.equal(next.seconds, 300);
+  assert.match(JSON.stringify(classes), /until they open, then keep boiling 3 to 5 more minutes/);
+});
+
+test("shrimp that are not done keep cooking", () => {
+  assert.match(stepsOf("garlic-shrimp")[index("garlic-shrimp", "thickest shrimp")].detail, /If not, keep cooking\./);
+});
+
+test("the egg water boils first, and hands are washed before the egg timer", () => {
+  const eggs = index("ramen", "Lower the eggs");
+  assert.ok(index("ramen", "pot of water to a boil") < eggs);
+  const timed = stepsOf("ramen").findIndex((step) => step.seconds === 720);
+  assert.ok(timed > eggs);
+  assert.ok(stepsOf("ramen").slice(eggs + 1, timed).some((step) => /^Wash your hands/.test(step.action)));
+});
+
+test("hot pans and cooling butter are kept away from a lit burner", () => {
+  assert.match(stepsOf("choux-puffs")[index("choux-puffs", "off the burner")].detail, /well away from the burner, or on a trivet/);
+  const melt = index("skillet-cornbread", "Melt the butter");
+  assert.equal(stepsOf("skillet-cornbread")[melt + 1].action, "Turn off the burner.");
+  assert.doesNotMatch(text(stepsOf("skillet-cornbread")[melt]), /cool a few/i);
+  assert.ok(index("skillet-cornbread", "Let the butter cool") > melt + 1);
+});
+
+test("dishes served hot in bulk end with the leftovers line", () => {
+  for (const id of ["bourguignon", "texas-chili", "clam-chowder", "curry", "risotto", "garlic-shrimp"]) {
+    assert.match(stepsOf(id).at(-1).detail, /Leftovers go in the fridge within 2 hours\./, id);
   }
 });
